@@ -1,688 +1,1164 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-lang="pt">
+<html lang="pt-BR">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>HubTrack</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#0F1117;--surface:#1A1D27;--surface2:#252836;--border:#2D3145;
-  --accent:#4F6EF7;--accent-g:rgba(79,110,247,.15);--accent-h:#6B84FF;
-  --text:#E8ECF4;--text-sub:#9099B0;--text-muted:#565E77;
-  --r:10px;--rl:14px;--font:'Inter',system-ui,sans-serif;--sw:240px;--tr:140ms cubic-bezier(.4,0,.2,1)
-}
-html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
-button,input{font-family:var(--font)}
-::-webkit-scrollbar{width:5px;height:5px}
-::-webkit-scrollbar-track{background:var(--bg)}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-
-.screen{display:none;height:100vh}
-.screen.active{display:flex}
-
-/* AUTH */
-#screen-login{flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;
-  background:radial-gradient(ellipse 600px 400px at 20% 0%,rgba(79,110,247,.08),transparent 70%),var(--bg)}
-.brand-lockup{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px}
-.brand-icon{display:grid;grid-template-columns:1fr 1fr;gap:3px}
-.brand-icon span{display:block;border-radius:2px}
-.brand-name{font-size:20px;font-weight:700;letter-spacing:-.4px}
-.brand-tagline{font-size:13px;color:var(--text-sub);text-align:center}
-.auth-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:32px}
-.auth-card h1{font-size:18px;font-weight:600;letter-spacing:-.3px;margin-bottom:4px}
-.auth-sub{font-size:13px;color:var(--text-sub);margin-bottom:22px}
-.auth-hint{font-size:12px;color:var(--text-muted);margin-top:14px;text-align:center}
-.auth-footer{font-size:12px;color:var(--text-muted)}
-
-/* FIELDS */
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.field label{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--text-sub)}
-.field input{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;font-size:14px;color:var(--text);transition:border-color var(--tr),box-shadow var(--tr);outline:none;width:100%}
-.field input::placeholder{color:var(--text-muted)}
-.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-g)}
-
-/* BUTTONS */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:background var(--tr),box-shadow var(--tr);white-space:nowrap}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-primary:hover{background:var(--accent-h);box-shadow:0 4px 16px rgba(79,110,247,.3)}
-.btn-ghost{background:transparent;color:var(--text-sub);border:1px solid var(--border)}
-.btn-ghost:hover{background:var(--surface2);color:var(--text)}
-.btn-sm{padding:7px 14px;font-size:12px}
-.btn-full{width:100%}
-.btn-warn{background:rgba(239,68,68,.1);color:#F87171;border:1px solid rgba(239,68,68,.2)}
-.btn-warn:hover{background:rgba(239,68,68,.2)}
-
-/* FLASH */
-.flash{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--r);font-size:13px;margin-bottom:14px;border:1px solid transparent;transition:opacity .2s}
-.flash-icon{font-size:10px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.fl-success{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.25);color:#4ADE80}
-.fl-success .flash-icon{background:rgba(34,197,94,.2)}
-.fl-danger{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.25);color:#F87171}
-.fl-danger .flash-icon{background:rgba(239,68,68,.2)}
-.fl-warning{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.25);color:#FBB040}
-.fl-warning .flash-icon{background:rgba(245,158,11,.2)}
-
-/* LANG SWITCH */
-.lang-switch{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.lang-btn{background:none;border:none;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer;color:var(--text-muted);transition:background var(--tr),color var(--tr)}
-.lang-btn.on{background:var(--accent);color:#fff}
-
-/* APP SHELL */
-#screen-app{flex-direction:row}
-.sidebar{width:var(--sw);flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;transition:transform var(--tr)}
-.sidebar-brand{display:flex;align-items:center;gap:9px;padding:19px 16px;border-bottom:1px solid var(--border)}
-.sidebar-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
-.nav-sect{font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);padding:0 8px;margin:10px 0 4px;display:block}
-.nav-link{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--text-sub);transition:background var(--tr),color var(--tr);cursor:pointer;border:none;background:none;width:100%;text-align:left;position:relative}
-.nav-link:hover{background:var(--surface2);color:var(--text)}
-.nav-link.on{background:var(--accent-g);color:var(--accent)}
-.nav-link.on::before{content:'';position:absolute;left:-1px;top:20%;bottom:20%;width:3px;background:var(--accent);border-radius:0 2px 2px 0}
-.ni{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.sidebar-footer{padding:14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px}
-.user-av{width:32px;height:32px;border-radius:8px;background:var(--accent-g);border:1px solid rgba(79,110,247,.3);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.user-info{flex:1;min-width:0}
-.uname{font-size:12px;font-weight:600;color:var(--text);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.urole{font-size:11px;color:var(--text-muted);display:block}
-.btn-logout{background:none;border:1px solid var(--border);border-radius:7px;padding:6px;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;transition:background var(--tr),color var(--tr),border-color var(--tr)}
-.btn-logout:hover{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:#F87171}
-
-/* MAIN */
-.main-content{flex:1;margin-left:var(--sw);display:flex;flex-direction:column;min-height:100vh}
-.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:14px 26px;background:rgba(15,17,23,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
-.topbar-l{display:flex;align-items:center;gap:10px}
-.page-title{font-size:15px;font-weight:600;letter-spacing:-.2px}
-.page-badge{font-size:11px;font-weight:500;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:2px 9px;color:var(--text-muted)}
-.topbar-r{display:flex;align-items:center;gap:8px}
-.mob-btn{display:none;background:none;border:1px solid var(--border);border-radius:7px;padding:7px;cursor:pointer;color:var(--text-sub)}
-.mob-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
-.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:49}
-
-/* CONTENT */
-.page-content{padding:22px 26px;flex:1}
-.page{display:none}
-.page.on{display:block}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:20px}
-
-/* STATS */
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
-.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px}
-.stat-label{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
-.stat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block}
-.stat-value{font-size:26px;font-weight:700;letter-spacing:-.5px}
-
-/* TABLE */
-.data-table{width:100%;border-collapse:collapse}
-.data-table th{text-align:left;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted);padding:12px 18px;border-bottom:1px solid var(--border);white-space:nowrap}
-.data-table td{padding:12px 18px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
-.data-table tbody tr:last-child td{border-bottom:none}
-.data-table tbody tr{transition:background var(--tr)}
-.data-table tbody tr:hover{background:var(--surface2)}
-.data-table tbody tr:hover .row-act{opacity:1}
-.row-act{opacity:0;transition:opacity var(--tr);display:flex;gap:4px;justify-content:center}
-.cli-cell{display:flex;align-items:center;gap:10px}
-.cli-av{width:28px;height:28px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);color:var(--text-sub);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.badge-co{display:inline-block;font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:2px 8px;color:var(--text-sub)}
-.tm{color:var(--text-muted);font-size:12px}
-.ic-btn{background:none;border:none;cursor:pointer;color:var(--text-muted);padding:5px;border-radius:6px;display:inline-flex;align-items:center;transition:background var(--tr),color var(--tr)}
-.ic-btn:hover{background:rgba(239,68,68,.12);color:#F87171}
-.ic-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-
-/* PAGINATION */
-.pagination{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px;border-top:1px solid var(--border)}
-.pg-btn{font-size:12px;font-weight:500;color:var(--text-sub);padding:5px 12px;border:1px solid var(--border);border-radius:7px;background:none;cursor:pointer;transition:background var(--tr),color var(--tr)}
-.pg-btn:hover:not(:disabled){background:var(--surface2);color:var(--text)}
-.pg-btn:disabled{opacity:.35;cursor:default}
-.pg-info{font-size:12px;color:var(--text-muted)}
-
-/* EMPTY */
-.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 32px;text-align:center;gap:8px}
-.empty svg{color:var(--text-muted);margin-bottom:8px}
-.empty-t{font-size:14px;font-weight:600;color:var(--text-sub)}
-.empty-s{font-size:13px;color:var(--text-muted)}
-
-/* LOGS */
-.log-row{padding:11px 18px;border-bottom:1px solid var(--border);font-size:12px;display:flex;gap:14px;align-items:baseline}
-.log-row:last-child{border-bottom:none}
-.log-time{color:var(--text-muted);white-space:nowrap;font-family:monospace;font-size:11px;min-width:136px}
-.log-tag{font-size:10px;font-weight:600;letter-spacing:.4px;padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0}
-.lt-add{background:rgba(34,197,94,.1);color:#4ADE80}
-.lt-del{background:rgba(239,68,68,.1);color:#F87171}
-.lt-sys{background:rgba(79,110,247,.1);color:#818CF8}
-.lt-auth{background:rgba(245,158,11,.1);color:#FBB040}
-.log-msg{color:var(--text-sub);flex:1}
-
-/* MODAL */
-.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
-.modal-backdrop.open{display:flex}
-.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);width:100%;max-width:420px;box-shadow:0 24px 48px rgba(0,0,0,.4)}
-.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid var(--border)}
-.modal-hd h3{font-size:15px;font-weight:600;letter-spacing:-.2px}
-.modal-x{background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 7px;border-radius:6px;transition:background var(--tr),color var(--tr);line-height:1}
-.modal-x:hover{background:var(--surface2);color:var(--text)}
-.modal-bd{padding:20px 24px}
-.modal-ft{display:flex;justify-content:flex-end;gap:8px;padding:16px 24px 20px;border-top:1px solid var(--border)}
-.confirm-sub{font-size:13px;color:var(--text-sub);margin-bottom:4px}
-.confirm-nm{font-size:14px;font-weight:600;color:var(--text)}
-
-@media(max-width:768px){
-  .sidebar{transform:translateX(-240px);width:240px}
-  .sidebar.open{transform:translateX(0)}
-  .overlay.open{display:block}
-  .main-content{margin-left:0}
-  .mob-btn{display:flex}
-  .topbar{padding:12px 16px}
-  .page-content{padding:16px}
-  .col-h{display:none}
-}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elo Acadêmico | Sistema de Gestão Escolar</title>
+<link rel="icon" id="favicon-link" type="image/png" href="">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- LOGIN -->
-<div id="screen-login" class="screen active">
-  <div style="text-align:center">
-    <div class="brand-lockup">
-      <div class="brand-icon">
-        <span style="width:9px;height:9px;background:#4F6EF7"></span>
-        <span style="width:9px;height:9px;background:rgba(79,110,247,.4)"></span>
-        <span style="width:9px;height:9px;background:rgba(79,110,247,.4)"></span>
-        <span style="width:9px;height:9px;background:#4F6EF7"></span>
-      </div>
-      <span class="brand-name">HubTrack</span>
-    </div>
-    <p class="brand-tagline" data-k="tagline"></p>
+<!-- ============ TELA DE LOGIN ============ -->
+<div id="tela-login" class="tela-login">
+  <div class="login-topo-acoes">
+    <button type="button" id="btn-tema-login" class="btn-tema" title="Alternar modo escuro"><span id="icone-tema-login" data-icone="moon"></span> <span data-i18n="login.temaescuro">Tema escuro</span></button>
+    <select id="idioma-login" class="seletor-idioma">
+      <option value="pt">🇧🇷 Português</option>
+      <option value="en">🇺🇸 English</option>
+      <option value="es">🇪🇸 Español</option>
+    </select>
   </div>
 
-  <div class="auth-card">
-    <div style="display:flex;justify-content:flex-end;margin-bottom:16px">
-      <div class="lang-switch">
-        <button class="lang-btn on" id="lbp" onclick="setLang('pt')">PT</button>
-        <button class="lang-btn" id="lbe" onclick="setLang('en')">EN</button>
+  <div class="login-tela-grade">
+    <!-- Coluna esquerda: institucional -->
+    <div class="login-lado">
+      <span class="login-glow login-glow-1"></span>
+      <span class="login-glow login-glow-2"></span>
+      <svg class="login-curva" viewBox="0 0 420 300" fill="none">
+        <path d="M-20 40 C 90 10, 160 90, 130 160 S 250 260, 380 210" stroke="url(#curvaGrad)" stroke-width="2" stroke-linecap="round"/>
+        <defs><linearGradient id="curvaGrad" x1="0" y1="0" x2="420" y2="300"><stop offset="0" stop-color="#29b6f6"/><stop offset="1" stop-color="#29b6f6" stop-opacity="0"/></linearGradient></defs>
+      </svg>
+
+      <div class="login-lado-topo">
+        <img class="logo-sige-img login-lado-logo" alt="Elo Acadêmico">
+        <div>
+          <h1 class="login-lado-titulo">Elo <span>Acadêmico</span></h1>
+          <p class="login-lado-sub" data-i18n="login.sub">Sistema de Gestão Escolar</p>
+        </div>
       </div>
+
+      <h2 class="login-lado-frase" data-i18n="login.frase">Gestão <span>inteligente.</span><br>Educação conectada.</h2>
+      <p class="login-lado-descricao" data-i18n="login.descricao">O Elo Acadêmico foi desenvolvido para transformar a gestão da sua instituição de ensino, conectando pessoas, processos e informações.</p>
+
+      <svg class="login-ilustracao" viewBox="0 0 420 130" fill="none">
+        <rect x="40" y="20" width="130" height="100" rx="4" fill="#12224a"/>
+        <rect x="55" y="34" width="18" height="18" rx="2" fill="#1c3568"/>
+        <rect x="82" y="34" width="18" height="18" rx="2" fill="#1c3568"/>
+        <rect x="109" y="34" width="18" height="18" rx="2" fill="#1c3568"/>
+        <rect x="136" y="34" width="18" height="18" rx="2" fill="#1c3568"/>
+        <rect x="55" y="60" width="18" height="18" rx="2" fill="#1c3568"/>
+        <rect x="82" y="60" width="18" height="18" rx="2" fill="#1c3568"/>
+        <rect x="109" y="60" width="18" height="18" rx="2" fill="#1c3568"/>
+        <rect x="136" y="60" width="18" height="18" rx="2" fill="#1c3568"/>
+        <rect x="94" y="90" width="26" height="30" fill="#0a1836"/>
+        <rect x="0" y="112" width="420" height="2" fill="#1c3568"/>
+        <circle cx="215" cy="98" r="11" fill="#12224a"/><rect x="207" y="109" width="16" height="22" fill="#12224a"/>
+        <circle cx="245" cy="102" r="9" fill="#0e1c3c"/><rect x="238" y="111" width="14" height="20" fill="#0e1c3c"/>
+        <circle cx="270" cy="96" r="12" fill="#12224a"/><rect x="261" y="108" width="18" height="24" fill="#12224a"/>
+        <rect x="300" y="10" width="80" height="102" rx="4" fill="#0e1c3c"/>
+        <rect x="312" y="24" width="14" height="14" rx="2" fill="#1c3568"/>
+        <rect x="333" y="24" width="14" height="14" rx="2" fill="#1c3568"/>
+        <rect x="354" y="24" width="14" height="14" rx="2" fill="#1c3568"/>
+        <rect x="312" y="46" width="14" height="14" rx="2" fill="#1c3568"/>
+        <rect x="333" y="46" width="14" height="14" rx="2" fill="#1c3568"/>
+        <rect x="354" y="46" width="14" height="14" rx="2" fill="#1c3568"/>
+      </svg>
+
+      <div class="login-recurso">
+        <span class="login-recurso-icone login-recurso-azul" data-icone="chart"></span>
+        <div><b data-i18n="login.recurso1.titulo">Mais eficiência</b><p data-i18n="login.recurso1.desc">Processos otimizados e automatizados</p></div>
+      </div>
+      <div class="login-recurso">
+        <span class="login-recurso-icone login-recurso-verde" data-icone="shield-check"></span>
+        <div><b data-i18n="login.recurso2.titulo">Mais segurança</b><p data-i18n="login.recurso2.desc">Proteção de dados e informações</p></div>
+      </div>
+      <div class="login-recurso">
+        <span class="login-recurso-icone login-recurso-roxo" data-icone="users"></span>
+        <div><b data-i18n="login.recurso3.titulo">Mais conexão</b><p data-i18n="login.recurso3.desc">Comunicação integrada entre escola, alunos e responsáveis</p></div>
+      </div>
+
+      <div class="login-ambienteseguro"><span class="login-ambienteseguro-icone" data-icone="shield-check"></span> <span data-i18n="login.ambienteseguro">Ambiente seguro</span><small data-i18n="login.ambienteseguro.desc">Seus dados protegidos com segurança total</small></div>
     </div>
-    <h1 data-k="login.title"></h1>
-    <p class="auth-sub" data-k="login.sub"></p>
-    <div id="login-flash"></div>
-    <div class="field">
-      <label data-k="label.user"></label>
-      <input id="inp-user" type="text" autocomplete="username" maxlength="64" data-kp="ph.user"/>
+
+    <!-- Coluna direita: formulário -->
+    <div class="login-card">
+      <div class="login-card-badge"><img class="logo-sige-img" alt="Elo Acadêmico"></div>
+      <h2 class="login-boasvindas-titulo" data-i18n="login.boasvindas.titulo">Bem-vindo de volta! 👋</h2>
+      <p class="login-boasvindas-sub" data-i18n="login.boasvindas.sub">Faça login para continuar acessando o sistema</p>
+
+      <form id="form-login" class="login-form">
+        <label class="login-label" data-i18n="login.usuario">E-mail ou usuário</label>
+        <div class="login-campo-icone">
+          <span class="login-icone" data-icone="user"></span>
+          <input type="text" id="login-usuario" class="login-input" placeholder="Digite seu e-mail ou usuário" data-i18n-placeholder="login.usuario.placeholder" autocomplete="username">
+        </div>
+
+        <label class="login-label" data-i18n="login.senha">Senha</label>
+        <div class="login-campo-icone">
+          <span class="login-icone" data-icone="lock"></span>
+          <input type="password" id="login-senha" class="login-input" placeholder="Digite sua senha" data-i18n-placeholder="login.senha.placeholder2" autocomplete="current-password">
+          <button type="button" id="btn-mostrar-senha" class="login-olho" title="Mostrar/ocultar senha" data-icone="eye"></button>
+        </div>
+
+        <label class="login-label" data-i18n="login.unidade">Unidade escolar</label>
+        <div class="login-campo-icone login-campo-select">
+          <span class="login-icone" data-icone="building"></span>
+          <select id="login-unidade" class="login-input login-select">
+            <option value="" data-i18n="login.unidade.placeholder">Selecione a unidade escolar</option>
+            <option value="vilavelha">Vila Velha - ES</option>
+            <option value="contagem">Contagem - MG</option>
+          </select>
+        </div>
+
+        <div class="login-linha-opcoes">
+          <label class="login-lembrar"><input type="checkbox" id="login-lembrar"> <span data-i18n="login.lembrar">Lembrar acesso</span></label>
+          <a href="#" id="link-esqueci-senha" class="login-link-esqueci" data-i18n="login.esqueceu">Esqueceu sua senha?</a>
+        </div>
+
+        <p id="login-erro" class="login-erro oculto" data-i18n="login.erro">Informe e-mail, senha e a unidade para continuar.</p>
+
+        <button type="submit" id="btn-entrar-login" class="btn btn-primario btn-block login-btn-entrar" data-i18n="login.entrar">→ Entrar no sistema</button>
+        <button type="button" id="btn-cancelar-login" class="btn btn-outline btn-block" data-i18n="login.cancelar">Cancelar</button>
+      </form>
+
+      <div class="login-divisor"><span data-i18n="login.oucontinue">ou continue com</span></div>
+      <button type="button" id="btn-google-login" class="login-btn-google">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62Z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.98v2.33A9 9 0 0 0 9 18Z"/><path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.98A9 9 0 0 0 0 9c0 1.45.35 2.83.98 4.03l2.97-2.33Z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .98 4.97l2.97 2.33C4.66 5.17 6.65 3.58 9 3.58Z"/></svg>
+        <span data-i18n="login.entrargoogle">Entrar com Google</span>
+      </button>
+
+      <div class="login-seguranca-box">
+        <span class="login-seguranca-icone" data-icone="shield-check"></span>
+        <div><b data-i18n="login.seguro.titulo">Sistema seguro e confiável</b><p data-i18n="login.seguro.desc">Seus dados estão protegidos com criptografia e os mais altos padrões de segurança.</p></div>
+        <span class="login-seguranca-cadeado" data-icone="lock"></span>
+      </div>
+
+      <details class="login-contas-demo">
+        <summary data-i18n="login.contasdemo">Contas de demonstração</summary>
+        <table>
+          <tr><td>secretaria.vilavelha@etec.edu.br</td><td>vv@2025</td><td>Vila Velha - ES</td></tr>
+          <tr><td>caixa.vilavelha@etec.edu.br</td><td>caixa123</td><td>Vila Velha - ES</td></tr>
+          <tr><td>secretaria.contagem@etec.edu.br</td><td>ctg@2025</td><td>Contagem - MG</td></tr>
+          <tr><td>caixa.contagem@etec.edu.br</td><td>caixa123</td><td>Contagem - MG</td></tr>
+          <tr><td>diretoria@etec.edu.br</td><td>diretoria@2025</td><td data-i18n="login.todasunidades">Todas as unidades</td></tr>
+        </table>
+      </details>
     </div>
-    <div class="field">
-      <label data-k="label.pass"></label>
-      <input id="inp-pass" type="password" autocomplete="current-password" maxlength="128" data-kp="ph.pass" onkeydown="if(event.key==='Enter')doLogin()"/>
-    </div>
-    <button class="btn btn-primary btn-full" style="margin-top:4px" onclick="doLogin()" data-k="btn.signin"></button>
-    <p class="auth-hint" data-k="login.hint"></p>
   </div>
-  <p class="auth-footer" data-k="footer"></p>
+
+  <div class="login-rodape-copyright">© 2026 Elo Acadêmico - Sistema de Gestão Escolar</div>
 </div>
 
-<!-- APP -->
-<div id="screen-app" class="screen">
-  <div class="overlay" id="ov" onclick="closeSB()"></div>
+<!-- ============ APP ============ -->
+<div id="app" class="app oculto">
 
-  <aside class="sidebar" id="sb">
-    <div class="sidebar-brand">
-      <div class="brand-icon">
-        <span style="width:8px;height:8px;background:#4F6EF7"></span>
-        <span style="width:8px;height:8px;background:rgba(79,110,247,.4)"></span>
-        <span style="width:8px;height:8px;background:rgba(79,110,247,.4)"></span>
-        <span style="width:8px;height:8px;background:#4F6EF7"></span>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-topo">
+      <img class="logo-img sidebar-logo" alt="Elo Acadêmico">
+      <div class="sidebar-titulo">
+        <strong>Elo Acadêmico</strong>
+        <span data-i18n="sidebar.subtitulo">Gestão Escolar</span>
+        <span id="sidebar-unidade" class="sidebar-unidade"></span>
       </div>
-      <span class="brand-name">HubTrack</span>
     </div>
+
     <nav class="sidebar-nav">
-      <span class="nav-sect" data-k="nav.main"></span>
-      <button class="nav-link on" id="nl-clients" onclick="showPg('clients')">
-        <svg class="ni" viewBox="0 0 16 16"><path d="M2 8.5L8 2l6 6.5V14a.5.5 0 01-.5.5h-3.75v-3.75H6.25V14.5H2.5A.5.5 0 012 14V8.5z"/></svg>
-        <span data-k="nav.clients"></span>
+      <span class="nav-grupo-titulo" data-i18n="sidebar.grupo.principal">Principal</span>
+      <button class="nav-item ativo" data-view="dashboard" title="Painel BI">
+        <span class="nav-ico">📊</span> <span class="nav-texto" data-i18n="nav.dashboard">Painel BI</span>
       </button>
-      <button class="nav-link" id="nl-logs" onclick="showPg('logs')">
-        <svg class="ni" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M5 5.5h6M5 8h6M5 10.5h4"/></svg>
-        <span data-k="nav.logs"></span>
+      <button class="nav-item nav-item-novidades" data-view="novidades" title="Novidades">
+        <span class="nav-ico">🆕</span> <span class="nav-texto" data-i18n="nav.novidades">Novidades</span>
+        <span class="nav-badge" id="badge-novidades"></span>
       </button>
-      <span class="nav-sect" style="margin-top:6px" data-k="nav.actions"></span>
-      <button class="nav-link" onclick="openM('m-add')">
-        <svg class="ni" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v6M5 8h6"/></svg>
-        <span data-k="nav.new"></span>
+
+      <span class="nav-grupo-titulo" data-i18n="sidebar.grupo.academico">Acadêmico</span>
+      <button class="nav-item" data-view="alunos" title="Alunos">
+        <span class="nav-ico">🎓</span> <span class="nav-texto" data-i18n="nav.alunos">Alunos</span>
+      </button>
+      <button class="nav-item" data-view="turmas" title="Turmas">
+        <span class="nav-ico">🏷️</span> <span class="nav-texto" data-i18n="nav.turmas">Turmas</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.disciplinas" title="Disciplinas">
+        <span class="nav-ico">📘</span> <span class="nav-texto" data-i18n="nav.disciplinas">Disciplinas</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.notas" title="Notas">
+        <span class="nav-ico">✏️</span> <span class="nav-texto" data-i18n="nav.notas">Notas</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.frequencia" title="Frequência">
+        <span class="nav-ico">✅</span> <span class="nav-texto" data-i18n="nav.frequencia">Frequência</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.diario" title="Diário de Classe">
+        <span class="nav-ico">📔</span> <span class="nav-texto" data-i18n="nav.diario">Diário de Classe</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.boletins" title="Boletins">
+        <span class="nav-ico">📃</span> <span class="nav-texto" data-i18n="nav.boletins">Boletins</span>
+      </button>
+
+      <span class="nav-grupo-titulo" data-i18n="sidebar.grupo.matriculas">Matrículas</span>
+      <button class="nav-item" data-view="pdv" title="Nova Matrícula">
+        <span class="nav-ico">🆕</span> <span class="nav-texto" data-i18n="nav.novamatricula">Nova Matrícula</span>
+      </button>
+      <button class="nav-item" data-view="matriculas" title="Matrículas Ativas">
+        <span class="nav-ico">📝</span> <span class="nav-texto" data-i18n="nav.matriculasativas">Matrículas Ativas</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.remanejamentos" title="Remanejamentos">
+        <span class="nav-ico">🔀</span> <span class="nav-texto" data-i18n="nav.remanejamentos">Remanejamentos</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.transferencias" title="Transferências">
+        <span class="nav-ico">↔️</span> <span class="nav-texto" data-i18n="nav.transferencias">Transferências</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.prematricula" title="Pré-matrícula">
+        <span class="nav-ico">🗒️</span> <span class="nav-texto" data-i18n="nav.prematricula">Pré-matrícula</span>
+      </button>
+
+      <span class="nav-grupo-titulo" data-i18n="sidebar.grupo.pessoas">Pessoas</span>
+      <button class="nav-item" data-view="alunos" title="Alunos">
+        <span class="nav-ico">🎓</span> <span class="nav-texto" data-i18n="nav.alunos">Alunos</span>
+      </button>
+      <button class="nav-item" data-view="professores" title="Professores">
+        <span class="nav-ico">👨‍🏫</span> <span class="nav-texto" data-i18n="nav.professores">Professores</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.responsaveis" title="Responsáveis">
+        <span class="nav-ico">👪</span> <span class="nav-texto" data-i18n="nav.responsaveis">Responsáveis</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.funcionarios" title="Funcionários">
+        <span class="nav-ico">🧑‍💼</span> <span class="nav-texto" data-i18n="nav.funcionarios">Funcionários</span>
+      </button>
+
+      <span class="nav-grupo-titulo" data-i18n="sidebar.grupo.escola">Escola</span>
+      <button class="nav-item" data-view="dados" title="Dados da Escola">
+        <span class="nav-ico">🏫</span> <span class="nav-texto" data-i18n="nav.dadosescola">Dados da Escola</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.anoletivo" title="Ano Letivo">
+        <span class="nav-ico">📅</span> <span class="nav-texto" data-i18n="nav.anoletivo">Ano Letivo</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.cursos" title="Cursos">
+        <span class="nav-ico">📚</span> <span class="nav-texto" data-i18n="nav.cursos">Cursos</span>
+      </button>
+      <button class="nav-item" data-view="valores" title="Valores dos Cursos">
+        <span class="nav-ico">💲</span> <span class="nav-texto" data-i18n="nav.valores">Valores dos Cursos</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.salas" title="Salas">
+        <span class="nav-ico">🚪</span> <span class="nav-texto" data-i18n="nav.salas">Salas</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.turnos" title="Turnos">
+        <span class="nav-ico">⏰</span> <span class="nav-texto" data-i18n="nav.turnos">Turnos</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.calendarioescolar" title="Calendário Escolar">
+        <span class="nav-ico">🗓️</span> <span class="nav-texto" data-i18n="nav.calendarioescolar">Calendário Escolar</span>
+      </button>
+
+      <span class="nav-grupo-titulo" data-i18n="sidebar.grupo.documentos">Documentos</span>
+      <button class="nav-item" data-view="documentos" data-doctipo="historico" title="Histórico Escolar">
+        <span class="nav-ico">📜</span> <span class="nav-texto" data-i18n="nav.historicoescolar">Histórico Escolar</span>
+      </button>
+      <button class="nav-item" data-view="documentos" data-doctipo="declaracao" title="Declarações">
+        <span class="nav-ico">📄</span> <span class="nav-texto" data-i18n="nav.declaracoes">Declarações</span>
+      </button>
+      <button class="nav-item" data-view="documentos" data-doctipo="certificado" title="Certificados">
+        <span class="nav-ico">🎖️</span> <span class="nav-texto" data-i18n="nav.certificados">Certificados</span>
+      </button>
+      <button class="nav-item" data-view="documentos" data-doctipo="ficha" title="Ficha Individual">
+        <span class="nav-ico">🗂️</span> <span class="nav-texto" data-i18n="nav.fichaindividual">Ficha Individual</span>
+      </button>
+      <button class="nav-item" data-view="relatorios" data-relatorio-alvo="situacao" title="Ata de Resultados">
+        <span class="nav-ico">🧾</span> <span class="nav-texto" data-i18n="nav.ataresultados">Ata de Resultados</span>
+      </button>
+
+      <span class="nav-grupo-titulo" data-i18n="sidebar.grupo.financeiro">Financeiro</span>
+      <button class="nav-item" data-view="financeiro" data-fintab="mensalidades" title="Mensalidades">
+        <span class="nav-ico">💰</span> <span class="nav-texto" data-i18n="nav.mensalidades">Mensalidades</span>
+      </button>
+      <button class="nav-item" data-view="financeiro" data-fintab="receitas" title="Receitas">
+        <span class="nav-ico">📈</span> <span class="nav-texto" data-i18n="nav.receitas">Receitas</span>
+      </button>
+      <button class="nav-item" data-view="financeiro" data-fintab="despesas" title="Despesas">
+        <span class="nav-ico">📉</span> <span class="nav-texto" data-i18n="nav.despesas">Despesas</span>
+      </button>
+      <button class="nav-item" data-view="financeiro" data-fintab="inadimplencia" title="Inadimplência">
+        <span class="nav-ico">⚠️</span> <span class="nav-texto" data-i18n="nav.inadimplencia">Inadimplência</span>
+      </button>
+      <button class="nav-item" data-view="relatorios" title="Relatórios Financeiros">
+        <span class="nav-ico">📊</span> <span class="nav-texto" data-i18n="nav.relatoriosfinanceiros">Relatórios Financeiros</span>
+      </button>
+
+      <span class="nav-grupo-titulo" data-i18n="sidebar.grupo.comunicacao">Comunicação</span>
+      <button class="nav-item" data-view="stub" data-stub="nav.comunicados" title="Comunicados">
+        <span class="nav-ico">📢</span> <span class="nav-texto" data-i18n="nav.comunicados">Comunicados</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.avisos" title="Avisos">
+        <span class="nav-ico">🔔</span> <span class="nav-texto" data-i18n="nav.avisos">Avisos</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.mensagens" title="Mensagens">
+        <span class="nav-ico">💬</span> <span class="nav-texto" data-i18n="nav.mensagens">Mensagens</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.notificacoes" title="Notificações">
+        <span class="nav-ico">🔕</span> <span class="nav-texto" data-i18n="nav.notificacoes">Notificações</span>
+      </button>
+
+      <span class="nav-grupo-titulo" data-i18n="sidebar.grupo.relatorios">Relatórios</span>
+      <button class="nav-item" data-view="relatorios" title="Acadêmicos">
+        <span class="nav-ico">📈</span> <span class="nav-texto" data-i18n="nav.relacademicos">Acadêmicos</span>
+      </button>
+      <button class="nav-item" data-view="relatorios" title="Frequência">
+        <span class="nav-ico">✅</span> <span class="nav-texto" data-i18n="nav.frequencia">Frequência</span>
+      </button>
+      <button class="nav-item" data-view="relatorios" title="Notas">
+        <span class="nav-ico">✏️</span> <span class="nav-texto" data-i18n="nav.notas">Notas</span>
+      </button>
+      <button class="nav-item" data-view="relatorios" title="Matrículas">
+        <span class="nav-ico">📝</span> <span class="nav-texto" data-i18n="nav.relmatriculas">Matrículas</span>
+      </button>
+      <button class="nav-item" data-view="relatorios" title="Financeiros">
+        <span class="nav-ico">💰</span> <span class="nav-texto" data-i18n="nav.relatoriosfinanceiros">Relatórios Financeiros</span>
+      </button>
+      <button class="nav-item" data-view="relatorios" title="Documentos">
+        <span class="nav-ico">📄</span> <span class="nav-texto" data-i18n="nav.reldocumentos">Documentos</span>
+      </button>
+
+      <span class="nav-grupo-titulo" data-i18n="sidebar.grupo.configuracoes">Configurações</span>
+      <button class="nav-item" data-view="stub" data-stub="nav.usuarios" title="Usuários">
+        <span class="nav-ico">👤</span> <span class="nav-texto" data-i18n="nav.usuarios">Usuários</span>
+      </button>
+      <button class="nav-item" data-view="stub" data-stub="nav.permissoes" title="Permissões">
+        <span class="nav-ico">🔐</span> <span class="nav-texto" data-i18n="nav.permissoes">Permissões</span>
+      </button>
+
+      <span class="nav-grupo-titulo" data-i18n="sidebar.grupo.sistema">Sistema</span>
+      <button class="nav-item" data-view="dados" title="Dados do Sistema">
+        <span class="nav-ico">💾</span> <span class="nav-texto" data-i18n="nav.dados">Dados do Sistema</span>
       </button>
     </nav>
-    <div class="sidebar-footer">
-      <div class="user-av" id="sb-av">A</div>
-      <div class="user-info">
-        <span class="uname" id="sb-un">admin</span>
-        <span class="urole" data-k="user.role"></span>
-      </div>
-      <button class="btn-logout" onclick="doLogout()">
-        <svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 16 16"><path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h3M10 11l3-3-3-3M13 8H6"/></svg>
-      </button>
+
+    <button id="btn-recolher-menu" class="btn-recolher-menu" title="Esconder menu">
+      <span id="icone-recolher">«</span> <span class="nav-texto" data-i18n="sidebar.esconder">Esconder menu</span>
+    </button>
+
+    <div class="sidebar-rodape">
+      <p data-i18n="sidebar.slogan">FORMANDO TÉCNICOS.<br>TRANSFORMANDO VIDAS.</p>
     </div>
   </aside>
 
-  <main class="main-content">
+  <!-- MAIN -->
+  <main class="conteudo">
+
+    <!-- TOPBAR -->
     <header class="topbar">
-      <div class="topbar-l">
-        <button class="mob-btn" onclick="openSB()"><svg viewBox="0 0 18 18"><path d="M2 4h14M2 9h14M2 14h14"/></svg></button>
-        <span class="page-title" id="tb-title"></span>
-        <span class="page-badge" id="tb-badge"></span>
-      </div>
-      <div class="topbar-r">
-        <div class="lang-switch">
-          <button class="lang-btn on" id="lbp2" onclick="setLang('pt')">PT</button>
-          <button class="lang-btn" id="lbe2" onclick="setLang('en')">EN</button>
+      <div class="topbar-esquerda">
+        <button id="btn-abrir-menu" class="btn-icone btn-abrir-menu oculto" title="Mostrar menu">☰</button>
+        <div>
+          <h2 id="topbar-titulo">Painel BI</h2>
+          <span id="topbar-sub" class="topbar-sub">Visão geral das matrículas e programas</span>
         </div>
-        <button class="btn btn-primary btn-sm" id="btn-new" onclick="openM('m-add')" style="display:inline-flex">
-          <svg style="width:13px;height:13px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round" viewBox="0 0 14 14"><path d="M7 1v12M1 7h12"/></svg>
-          <span data-k="nav.new"></span>
-        </button>
+      </div>
+      <div class="topbar-acoes">
+        <button type="button" id="btn-tema-app" class="btn-tema" title="Alternar modo escuro" data-icone="moon"></button>
+        <select id="idioma-app" class="seletor-idioma seletor-idioma-topo">
+          <option value="pt">🇧🇷 PT</option>
+          <option value="en">🇺🇸 EN</option>
+          <option value="es">🇪🇸 ES</option>
+        </select>
+        <select id="seletor-unidade" class="seletor-idioma seletor-unidade oculto">
+          <option value="vilavelha">Vila Velha - ES</option>
+          <option value="contagem">Contagem - MG</option>
+        </select>
+        <span class="chip-data chip-unidade" id="chip-unidade"></span>
+        <span class="chip-data" id="data-hoje"></span>
+        <span class="chip-data chip-hora" id="chip-hora">🕐 --:--</span>
+        <div class="usuario-mini">
+          <div class="avatar-mini" id="avatar-mini">SP</div>
+          <div>
+            <strong id="usuario-nome-topo">Secretaria Escolar</strong>
+            <span id="usuario-perfil-topo" data-i18n="topo.admin">Admin ETEC</span>
+          </div>
+        </div>
+        <button id="btn-sair" class="btn-icone" title="Sair">⏻</button>
       </div>
     </header>
 
-    <div class="page-content">
-      <div id="pg-flash"></div>
+    <!-- ===================== VIEW: DASHBOARD ===================== -->
+    <section id="view-dashboard" class="view">
 
-      <div class="page on" id="pg-clients">
-        <div class="stats-grid" id="stats"></div>
-        <div class="card">
-          <div id="tbl-wrap"></div>
-          <div id="pag"></div>
+      <!-- Ticker de novidades: roda continuamente no topo do painel -->
+      <div class="ticker-novidades" id="ticker-novidades" onclick="irParaView('novidades')" title="Ver todas as novidades">
+        <span class="ticker-etiqueta" data-i18n="nav.novidades">Novidades</span>
+        <div class="ticker-trilho">
+          <div class="ticker-conteudo" id="ticker-novidades-conteudo"></div>
         </div>
       </div>
 
-      <div class="page" id="pg-logs">
-        <div class="card" id="logs-wrap"></div>
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-azul">
+          <div class="kpi-topo">
+            <span class="kpi-label" data-i18n="kpi.total">Total de Alunos</span>
+            <span class="kpi-icone kpi-icone-azul">👥</span>
+          </div>
+          <span class="kpi-valor" id="kpi-total">0</span>
+          <span class="kpi-nota" data-i18n="kpi.total.nota">Base cadastral ativa</span>
+        </div>
+        <div class="kpi-card kpi-verde">
+          <div class="kpi-topo">
+            <span class="kpi-label" data-i18n="kpi.ativos">Matrículas Ativas</span>
+            <span class="kpi-icone kpi-icone-verde">📋</span>
+          </div>
+          <span class="kpi-valor" id="kpi-ativos">0</span>
+          <span class="kpi-nota" id="kpi-ativos-pct">0% do total</span>
+        </div>
+        <div class="kpi-card kpi-ambar">
+          <div class="kpi-topo">
+            <span class="kpi-label" data-i18n="kpi.menores">Alunos Menores de Idade</span>
+            <span class="kpi-icone kpi-icone-ambar">🧒</span>
+          </div>
+          <span class="kpi-valor" id="kpi-menores">0</span>
+          <span class="kpi-nota" data-i18n="kpi.menores.nota">Com responsável cadastrado</span>
+        </div>
+        <div class="kpi-card kpi-roxo">
+          <div class="kpi-topo">
+            <span class="kpi-label" data-i18n="kpi.concluidos">Concluintes</span>
+            <span class="kpi-icone kpi-icone-roxo">🎓</span>
+          </div>
+          <span class="kpi-valor" id="kpi-concluidos">0</span>
+          <span class="kpi-nota" data-i18n="kpi.concluidos.nota">Certificados emitidos</span>
+        </div>
       </div>
-    </div>
+
+      <div class="bi-grid">
+        <div class="painel painel-categorias">
+          <div class="painel-cabeca">
+            <h3 data-i18n="bi.categorias">Matrículas por Categoria de Curso</h3>
+            <span class="painel-tag" data-i18n="bi.categorias.tag">Aperfeiçoamento · Aprendizagem · Técnico · Qualificação</span>
+          </div>
+          <div id="grafico-categorias" class="grafico"></div>
+        </div>
+
+        <div class="painel painel-status">
+          <div class="painel-cabeca">
+            <h3 data-i18n="bi.status">Situação da Matrícula</h3>
+          </div>
+          <div id="grafico-status" class="grafico"></div>
+        </div>
+
+        <div class="painel painel-evolucao">
+          <div class="painel-cabeca">
+            <h3 data-i18n="bi.evolucao">Evolução de Matrículas (últimos 12 meses)</h3>
+          </div>
+          <div id="grafico-evolucao" class="grafico"></div>
+        </div>
+
+        <div class="painel painel-cursos">
+          <div class="painel-cabeca">
+            <h3 data-i18n="bi.cursos">Top 6 Cursos por Nº de Alunos</h3>
+          </div>
+          <div id="grafico-cursos" class="grafico"></div>
+        </div>
+
+        <div class="painel painel-turmas">
+          <div class="painel-cabeca">
+            <h3 data-i18n="bi.idade">Distribuição por Faixa Etária</h3>
+          </div>
+          <div id="grafico-idade" class="grafico"></div>
+        </div>
+
+        <div class="painel painel-recentes">
+          <div class="painel-cabeca">
+            <h3 data-i18n="bi.recentes">Matrículas Recentes</h3>
+          </div>
+          <div class="tabela-wrap">
+            <table class="tabela-mini">
+              <thead><tr>
+                <th data-i18n="tabela.aluno">Aluno</th>
+                <th data-i18n="tabela.curso">Curso</th>
+                <th data-i18n="tabela.data">Data</th>
+              </tr></thead>
+              <tbody id="tabela-recentes"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: ALUNOS ===================== -->
+    <section id="view-alunos" class="view oculto">
+      <div class="painel">
+        <div class="filtros-barra">
+          <input type="text" id="busca-aluno" data-i18n-placeholder="alunos.busca" placeholder="Buscar por nome, matrícula ou responsável...">
+          <select id="filtro-categoria">
+            <option value="" data-i18n="filtro.todascategorias">Todas as categorias</option>
+            <option value="Aperfeiçoamento" data-i18n="cat.aperfeicoamento">Aperfeiçoamento</option>
+            <option value="Aprendizagem" data-i18n="cat.aprendizagem">Aprendizagem</option>
+            <option value="Técnico" data-i18n="cat.tecnico">Técnico</option>
+            <option value="Qualificação Profissional" data-i18n="cat.qualificacao">Qualificação Profissional</option>
+          </select>
+          <select id="filtro-status">
+            <option value="" data-i18n="filtro.todassituacoes">Todas as situações</option>
+            <option value="Ativo" data-i18n="status.ativo">Ativo</option>
+            <option value="Concluído" data-i18n="status.concluido">Concluído</option>
+            <option value="Trancado" data-i18n="status.trancado">Trancado</option>
+            <option value="Evadido" data-i18n="status.evadido">Evadido</option>
+          </select>
+          <select id="filtro-menor">
+            <option value="" data-i18n="filtro.todos">Todos</option>
+            <option value="sim" data-i18n="filtro.somentemenores">Somente menores de idade</option>
+            <option value="nao" data-i18n="filtro.somentemaiores">Somente maiores de idade</option>
+          </select>
+          <button class="btn btn-primario" id="btn-novo-aluno" data-i18n="alunos.novo">+ Novo Aluno</button>
+          <button class="btn btn-outline" id="btn-exportar-csv" data-i18n="alunos.exportarcsv">Exportar CSV</button>
+        </div>
+
+        <div class="tabela-wrap">
+          <table class="tabela-principal">
+            <thead>
+              <tr>
+                <th data-i18n="tabela.matricula">Matrícula</th>
+                <th data-i18n="tabela.nome">Nome</th>
+                <th data-i18n="tabela.idade">Idade</th>
+                <th data-i18n="tabela.categoria">Categoria</th>
+                <th data-i18n="tabela.curso">Curso</th>
+                <th data-i18n="tabela.turma">Turma</th>
+                <th data-i18n="tabela.situacao">Situação</th>
+                <th data-i18n="tabela.responsavel">Responsável</th>
+                <th data-i18n="tabela.acoes">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-alunos"></tbody>
+          </table>
+        </div>
+
+        <div class="paginacao" id="paginacao"></div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: MATRICULAS ===================== -->
+    <section id="view-matriculas" class="view oculto">
+      <div class="bi-grid bi-grid-2">
+        <div class="painel">
+          <div class="painel-cabeca"><h3 data-i18n="cat.aprendizagem">Aprendizagem</h3><span class="painel-tag" data-i18n="mat.aprendizagem.tag">Menores aprendizes</span></div>
+          <div id="resumo-aprendizagem" class="resumo-categoria"></div>
+        </div>
+        <div class="painel">
+          <div class="painel-cabeca"><h3 data-i18n="cat.aperfeicoamento">Aperfeiçoamento</h3><span class="painel-tag" data-i18n="mat.aperfeicoamento.tag">Cursos livres</span></div>
+          <div id="resumo-aperfeicoamento" class="resumo-categoria"></div>
+        </div>
+        <div class="painel">
+          <div class="painel-cabeca"><h3 data-i18n="cat.tecnico">Técnico</h3><span class="painel-tag" data-i18n="mat.tecnico.tag">Cursos técnicos</span></div>
+          <div id="resumo-tecnico" class="resumo-categoria"></div>
+        </div>
+        <div class="painel">
+          <div class="painel-cabeca"><h3 data-i18n="cat.qualificacao">Qualificação Profissional</h3><span class="painel-tag" data-i18n="mat.qualificacao.tag">Formação inicial</span></div>
+          <div id="resumo-qualificacao" class="resumo-categoria"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: PROFESSORES ===================== -->
+    <section id="view-professores" class="view oculto">
+      <div class="painel">
+        <div class="filtros-barra">
+          <input type="text" id="busca-professor" placeholder="Buscar por nome, e-mail ou disciplina...">
+          <select id="filtro-professor-categoria">
+            <option value="">Todas as categorias</option>
+            <option value="Aperfeiçoamento">Aperfeiçoamento</option>
+            <option value="Aprendizagem">Aprendizagem</option>
+            <option value="Técnico">Técnico</option>
+            <option value="Qualificação Profissional">Qualificação Profissional</option>
+          </select>
+          <select id="filtro-professor-status">
+            <option value="">Todas as situações</option>
+            <option value="Ativo">Ativo</option>
+            <option value="Inativo">Inativo</option>
+          </select>
+          <button class="btn btn-primario" id="btn-novo-professor">+ Novo Professor</button>
+        </div>
+        <div class="tabela-wrap">
+          <table class="tabela-principal">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Formação</th>
+                <th>Categoria</th>
+                <th>Disciplina/Curso</th>
+                <th>Turmas</th>
+                <th>Contato</th>
+                <th>Situação</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-professores"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: TURMAS ===================== -->
+    <section id="view-turmas" class="view oculto">
+      <div class="painel">
+        <div class="filtros-barra">
+          <input type="text" id="busca-turma" placeholder="Buscar por código da turma, curso ou professor...">
+          <select id="filtro-turma-categoria">
+            <option value="">Todas as categorias</option>
+            <option value="Aperfeiçoamento">Aperfeiçoamento</option>
+            <option value="Aprendizagem">Aprendizagem</option>
+            <option value="Técnico">Técnico</option>
+            <option value="Qualificação Profissional">Qualificação Profissional</option>
+          </select>
+          <select id="filtro-turma-turno">
+            <option value="">Todos os turnos</option>
+            <option value="Manhã">Manhã</option>
+            <option value="Tarde">Tarde</option>
+            <option value="Noite">Noite</option>
+          </select>
+          <button class="btn btn-primario" id="btn-nova-turma">+ Nova Turma</button>
+        </div>
+        <div class="tabela-wrap">
+          <table class="tabela-principal">
+            <thead>
+              <tr>
+                <th>Turma</th>
+                <th>Curso</th>
+                <th>Categoria</th>
+                <th>Professor</th>
+                <th>Turno / Horário</th>
+                <th>Sala</th>
+                <th>Matriculados</th>
+                <th>Vagas</th>
+                <th>Unidade</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-turmas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: VALORES DOS CURSOS ===================== -->
+    <section id="view-valores" class="view oculto">
+      <div class="painel">
+        <div class="painel-cabeca">
+          <h3>Valores dos Cursos</h3>
+          <span class="painel-tag">Tabela de preços utilizada no PDV de Matrícula</span>
+        </div>
+        <div class="filtros-barra">
+          <select id="filtro-valores-categoria">
+            <option value="">Todas as categorias</option>
+            <option value="Aperfeiçoamento">Aperfeiçoamento</option>
+            <option value="Aprendizagem">Aprendizagem</option>
+            <option value="Técnico">Técnico</option>
+            <option value="Qualificação Profissional">Qualificação Profissional</option>
+          </select>
+        </div>
+        <div class="tabela-wrap">
+          <table class="tabela-principal">
+            <thead>
+              <tr>
+                <th>Curso</th>
+                <th>Categoria</th>
+                <th>Carga Horária</th>
+                <th>Valor da Matrícula (R$)</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-valores"></tbody>
+          </table>
+        </div>
+        <p class="texto-info" id="status-valores"></p>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: FINANCEIRO ===================== -->
+    <section id="view-financeiro" class="view oculto">
+      <div class="fin-kpis" id="fin-kpis"></div>
+      <div class="fin-tabs" id="fin-tabs">
+        <button class="fin-tab" data-fintab="mensalidades">Mensalidades</button>
+        <button class="fin-tab" data-fintab="receitas">Receitas</button>
+        <button class="fin-tab" data-fintab="despesas">Despesas</button>
+        <button class="fin-tab" data-fintab="inadimplencia">Inadimplência</button>
+      </div>
+      <div class="painel" id="fin-conteudo"></div>
+    </section>
+
+    <!-- ===================== VIEW: PDV MATRÍCULA ===================== -->
+    <section id="view-pdv" class="view oculto">
+      <div class="pdv-grid">
+
+        <div class="painel pdv-form">
+          <div class="painel-cabeca">
+            <h3 data-i18n="pdv.titulo">Ponto de Venda — Recebimento de Matrícula</h3>
+            <span class="painel-tag" id="pdv-caixa-status" data-i18n="pdv.caixaaberto">Caixa aberto</span>
+          </div>
+
+          <div class="form-secao" data-i18n="pdv.secao.aluno">Aluno</div>
+          <div class="form-grid">
+            <label class="col-2" data-i18n="pdv.selecionaraluno">Selecionar aluno cadastrado
+              <select id="pdv-aluno"></select>
+            </label>
+          </div>
+          <div class="pdv-ou">
+            <span data-i18n="pdv.ou">ou cadastre rapidamente um novo aluno</span>
+          </div>
+          <div class="form-grid">
+            <label data-i18n="modal.nomecompleto">Nome completo <input type="text" id="pdv-novo-nome" data-i18n-placeholder="pdv.nomecompleto" placeholder="Nome completo"></label>
+            <label data-i18n="pdv.nascimento">Data de nascimento
+              <input type="date" id="pdv-novo-nascimento">
+            </label>
+          </div>
+
+          <div class="form-secao" data-i18n="pdv.secao.curso">Curso e Matrícula</div>
+          <div class="form-grid">
+            <label data-i18n="tabela.categoria">Categoria
+              <select id="pdv-categoria">
+                <option value="Aperfeiçoamento" data-i18n="cat.aperfeicoamento">Aperfeiçoamento</option>
+                <option value="Aprendizagem" data-i18n="cat.aprendizagem">Aprendizagem</option>
+                <option value="Técnico" data-i18n="cat.tecnico">Técnico</option>
+                <option value="Qualificação Profissional" data-i18n="cat.qualificacao">Qualificação Profissional</option>
+              </select>
+            </label>
+            <label data-i18n="tabela.curso">Curso
+              <select id="pdv-curso"></select>
+            </label>
+            <label class="col-2">Turma
+              <select id="pdv-turma"></select>
+            </label>
+          </div>
+
+          <div class="form-secao" data-i18n="pdv.secao.pagamento">Pagamento</div>
+          <div class="form-grid">
+            <label data-i18n="pdv.valortotal">Valor da matrícula (R$)
+              <input type="number" id="pdv-valor" step="0.01" min="0">
+            </label>
+            <label data-i18n="pdv.formapagamento">Forma de pagamento
+              <select id="pdv-forma">
+                <option value="Dinheiro" data-i18n="pdv.dinheiro">Dinheiro</option>
+                <option value="PIX">PIX</option>
+                <option value="Cartão de Débito" data-i18n="pdv.debito">Cartão de Débito</option>
+                <option value="Cartão de Crédito" data-i18n="pdv.credito">Cartão de Crédito</option>
+                <option value="Boleto" data-i18n="pdv.boleto">Boleto Bancário</option>
+              </select>
+            </label>
+            <label id="pdv-linha-recebido" data-i18n="pdv.valorrecebido">Valor recebido (R$)
+              <input type="number" id="pdv-recebido" step="0.01" min="0">
+            </label>
+            <label data-i18n="pdv.troco">Troco (R$)
+              <input type="text" id="pdv-troco" readonly>
+            </label>
+          </div>
+
+          <button class="btn btn-primario btn-block" id="btn-finalizar-pdv" data-i18n="pdv.finalizar">Finalizar Matrícula e Emitir Recibo</button>
+        </div>
+
+        <div class="painel pdv-caixa">
+          <div class="painel-cabeca">
+            <h3 data-i18n="pdv.caixadodia">Caixa do Dia</h3>
+          </div>
+          <div class="pdv-resumo-caixa">
+            <div><span data-i18n="pdv.totalarrecadado">Total arrecadado</span><b id="pdv-total-dia">R$ 0,00</b></div>
+            <div><span data-i18n="pdv.qtdmatriculas">Matrículas pagas</span><b id="pdv-qtd-dia">0</b></div>
+          </div>
+          <div class="tabela-wrap">
+            <table class="tabela-mini">
+              <thead><tr>
+                <th data-i18n="pdv.hora">Hora</th>
+                <th data-i18n="tabela.aluno">Aluno</th>
+                <th data-i18n="pdv.valor">Valor</th>
+                <th data-i18n="pdv.forma">Forma</th>
+              </tr></thead>
+              <tbody id="pdv-lista-transacoes"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="folha-recibo" class="folha-documento pdv-recibo-wrap oculto"></div>
+    </section>
+
+    <!-- ===================== VIEW: RELATORIOS ===================== -->
+    <section id="view-relatorios" class="view oculto">
+      <div class="painel">
+        <div class="painel-cabeca"><h3 data-i18n="rel.titulo">Relatórios Gerenciais</h3></div>
+        <div class="cards-relatorio">
+          <div class="card-relatorio" data-relatorio="geral">
+            <span class="card-relatorio-ico">📋</span>
+            <strong data-i18n="rel.geral">Relatório Geral de Matrículas</strong>
+            <p data-i18n="rel.geral.desc">Lista completa de alunos com dados de curso, categoria e situação.</p>
+          </div>
+          <div class="card-relatorio" data-relatorio="categoria">
+            <span class="card-relatorio-ico">🗂️</span>
+            <strong data-i18n="rel.categoria">Relatório por Categoria</strong>
+            <p data-i18n="rel.categoria.desc">Quantitativo detalhado por categoria de curso e turma.</p>
+          </div>
+          <div class="card-relatorio" data-relatorio="menores">
+            <span class="card-relatorio-ico">🛡️</span>
+            <strong data-i18n="rel.menores">Relatório de Menores de Idade</strong>
+            <p data-i18n="rel.menores.desc">Alunos menores de idade com dados dos responsáveis legais.</p>
+          </div>
+          <div class="card-relatorio" data-relatorio="situacao">
+            <span class="card-relatorio-ico">✅</span>
+            <strong data-i18n="rel.situacao">Relatório de Situação</strong>
+            <p data-i18n="rel.situacao.desc">Ativos, concluídos, trancados e evadidos no período.</p>
+          </div>
+          <div class="card-relatorio" data-relatorio="financeiro">
+            <span class="card-relatorio-ico">💰</span>
+            <strong data-i18n="rel.financeiro">Relatório Financeiro (PDV)</strong>
+            <p data-i18n="rel.financeiro.desc">Pagamentos de matrícula recebidos no PDV, por forma de pagamento.</p>
+          </div>
+        </div>
+        <div id="area-relatorio" class="area-relatorio"></div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: DOCUMENTOS ===================== -->
+    <section id="view-documentos" class="view oculto">
+      <div class="painel">
+        <div class="painel-cabeca"><h3 data-i18n="doc.titulo">Emissão de Documentos</h3><span class="painel-tag" data-i18n="doc.tag">Modelo padrão institucional</span></div>
+        <div class="doc-controles">
+          <select id="doc-aluno"></select>
+          <select id="doc-tipo">
+            <option value="declaracao" data-i18n="doc.tipo.declaracao">Declaração de Matrícula</option>
+            <option value="frequencia" data-i18n="doc.tipo.frequencia">Declaração de Frequência</option>
+            <option value="historico" data-i18n="doc.tipo.historico">Histórico Escolar</option>
+            <option value="boletim" data-i18n="doc.tipo.boletim">Boletim Escolar</option>
+            <option value="certificado" data-i18n="doc.tipo.certificado">Certificado de Conclusão</option>
+            <option value="ficha" data-i18n="doc.tipo.ficha">Ficha Individual do Aluno</option>
+            <option value="carteirinha" data-i18n="doc.tipo.carteirinha">Carteirinha Estudantil</option>
+          </select>
+          <button class="btn btn-primario" id="btn-gerar-doc" data-i18n="doc.gerar">Gerar Documento</button>
+          <button class="btn btn-outline" id="btn-imprimir-doc" data-i18n="doc.imprimir">Imprimir / Salvar PDF</button>
+        </div>
+        <div id="folha-documento" class="folha-documento"></div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: NOVIDADES ===================== -->
+    <section id="view-novidades" class="view oculto">
+      <div class="novidades-carrossel" id="novidades-carrossel">
+        <button type="button" class="carrossel-seta carrossel-seta-esq" id="novidade-anterior" title="Anterior">‹</button>
+        <div class="carrossel-viewport">
+          <div class="carrossel-slide" id="novidade-slide"></div>
+        </div>
+        <button type="button" class="carrossel-seta carrossel-seta-dir" id="novidade-proxima" title="Próxima">›</button>
+        <div class="carrossel-dots" id="novidade-dots"></div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: EM BREVE (stub genérico) ===================== -->
+    <section id="view-stub" class="view oculto">
+      <div class="stub-embreve">
+        <span class="stub-icone">🚧</span>
+        <h3 id="stub-titulo">Em breve</h3>
+        <p data-i18n="stub.mensagem">Este módulo está em desenvolvimento e fará parte de uma próxima atualização do Elo Acadêmico.</p>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: DADOS ===================== -->
+    <section id="view-dados" class="view oculto">
+      <div class="painel">
+        <div class="painel-cabeca"><h3 data-i18n="dados.titulo">Backup e Restauração dos Dados</h3></div>
+        <p class="texto-info" data-i18n="dados.info">O Elo Acadêmico mantém os dados na sessão do navegador. Utilize os botões abaixo para salvar seu trabalho em um arquivo ou restaurar um backup anterior.</p>
+        <div class="doc-controles">
+          <button class="btn btn-primario" id="btn-exportar-json" data-i18n="dados.exportar">Exportar Base (JSON)</button>
+          <label class="btn btn-outline" for="input-importar-json" data-i18n="dados.importar">Importar Base (JSON)</label>
+          <input type="file" id="input-importar-json" accept="application/json" class="oculto">
+          <button class="btn btn-perigo" id="btn-resetar" data-i18n="dados.resetar">Restaurar Dados Fictícios Padrão</button>
+        </div>
+        <p class="texto-info" id="status-dados"></p>
+      </div>
+    </section>
+
   </main>
 </div>
 
-<!-- MODAL: ADD -->
-<div class="modal-backdrop" id="m-add">
-  <div class="modal">
-    <div class="modal-hd">
-      <h3 data-k="modal.add.title"></h3>
-      <button class="modal-x" onclick="closeM('m-add')">✕</button>
+<!-- ============ MODAL EDIÇÃO ALUNO ============ -->
+<div id="modal-aluno" class="modal-fundo oculto">
+  <div class="modal-caixa">
+    <div class="modal-cabeca">
+      <h3 id="modal-titulo" data-i18n="modal.editar">Editar Aluno</h3>
+      <button id="modal-fechar" class="modal-fechar">✕</button>
     </div>
-    <div class="modal-bd">
-      <div class="field"><label data-k="field.name"></label><input id="a-name" type="text" data-kp="ph.name" maxlength="120"/></div>
-      <div class="field" style="margin-bottom:0"><label data-k="field.co"></label><input id="a-co" type="text" data-kp="ph.co" maxlength="120"/></div>
-    </div>
-    <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-add')" data-k="btn.cancel"></button>
-      <button class="btn btn-primary" onclick="addClient()" data-k="btn.register"></button>
-    </div>
-  </div>
-</div>
+    <form id="form-aluno" class="modal-corpo">
+      <input type="hidden" id="f-id">
 
-<!-- MODAL: CONFIRM -->
-<div class="modal-backdrop" id="m-confirm">
-  <div class="modal" style="max-width:360px">
-    <div class="modal-hd">
-      <h3 data-k="modal.del.title"></h3>
-      <button class="modal-x" onclick="closeM('m-confirm')">✕</button>
-    </div>
-    <div class="modal-bd">
-      <p class="confirm-sub" data-k="modal.del.sub"></p>
-      <p class="confirm-nm" id="del-name"></p>
-    </div>
-    <div class="modal-ft">
-      <button class="btn btn-ghost" onclick="closeM('m-confirm')" data-k="btn.cancel"></button>
-      <button class="btn btn-warn" onclick="confirmDel()" data-k="btn.remove"></button>
-    </div>
-  </div>
-</div>
+      <div class="form-secao" data-i18n="modal.dadosaluno">Dados do Aluno</div>
+      <div class="form-grid">
+        <label data-i18n="modal.nomecompleto">Nome completo
+          <input type="text" id="f-nome" required>
+        </label>
+        <label data-i18n="pdv.nascimento">Data de nascimento
+          <input type="date" id="f-nascimento" required>
+        </label>
+        <label>CPF
+          <input type="text" id="f-cpf">
+        </label>
+        <label data-i18n="modal.telefone">Telefone
+          <input type="text" id="f-telefone">
+        </label>
+        <label data-i18n="modal.email">E-mail
+          <input type="email" id="f-email">
+        </label>
+        <label class="col-2" data-i18n="modal.endereco">Endereço
+          <input type="text" id="f-endereco">
+        </label>
+      </div>
 
-<script>
-// ─── i18n ───────────────────────────────────────────────
-const T = {
-  pt:{
-    tagline:'Gestão de clientes centralizada.',
-    footer:'© 2026 HubTrack · Uso interno',
-    'login.title':'Bem-vindo de volta',
-    'login.sub':'Entre com suas credenciais para continuar.',
-    'login.hint':'Demo: admin / admin',
-    'login.err':'Usuário ou senha incorretos.',
-    'login.empty':'Preencha todos os campos.',
-    'label.user':'Usuário','ph.user':'seu.usuario',
-    'label.pass':'Senha','ph.pass':'••••••••',
-    'btn.signin':'Entrar',
-    'nav.main':'Principal','nav.actions':'Ações',
-    'nav.clients':'Clientes','nav.logs':'Logs','nav.new':'Novo cliente',
-    'user.role':'Administrador',
-    'topbar.logs':'Logs de auditoria',
-    'modal.add.title':'Novo cliente',
-    'modal.del.title':'Confirmar remoção','modal.del.sub':'Deseja remover o cliente:',
-    'field.name':'Nome completo','ph.name':'Ex.: João Silva',
-    'field.co':'Empresa','ph.co':'Ex.: Acme Ltda.',
-    'btn.cancel':'Cancelar','btn.register':'Cadastrar','btn.remove':'Remover',
-    'flash.added':'Cliente cadastrado com sucesso!',
-    'flash.deleted':'Cliente removido.',
-    'flash.empty':'Preencha nome e empresa.',
-    'th.id':'#','th.name':'Nome','th.co':'Empresa','th.date':'Cadastrado em','th.act':'Ações',
-    'empty.t':'Nenhum cliente cadastrado','empty.s':'Clique em Novo cliente para começar.',
-    'stat.total':'Total de clientes','stat.today':'Cadastrados hoje',
-    'stat.cos':'Empresas únicas','stat.last':'Último cadastro','stat.none':'—',
-    'pg.of':'de','pg.page':'Página','pg.prev':'‹ Anterior','pg.next':'Próxima ›',
-    'log.add':'ADIÇÃO','log.del':'REMOÇÃO','log.login':'LOGIN','log.logout':'LOGOUT',
-    'logs.empty':'Nenhum log registrado.',
-    'badge.rec':'registros',
-    'del.by':'removido por','add.by':'cadastrado por',
-    'login.ok':'Login bem-sucedido','logout.ok':'Logout',
-  },
-  en:{
-    tagline:'Centralized client management.',
-    footer:'© 2026 HubTrack · Internal use',
-    'login.title':'Welcome back',
-    'login.sub':'Sign in with your credentials to continue.',
-    'login.hint':'Demo: admin / admin',
-    'login.err':'Incorrect username or password.',
-    'login.empty':'Please fill in all fields.',
-    'label.user':'Username','ph.user':'your.user',
-    'label.pass':'Password','ph.pass':'••••••••',
-    'btn.signin':'Sign in',
-    'nav.main':'Main','nav.actions':'Actions',
-    'nav.clients':'Clients','nav.logs':'Logs','nav.new':'New client',
-    'user.role':'Administrator',
-    'topbar.logs':'Audit logs',
-    'modal.add.title':'New client',
-    'modal.del.title':'Confirm removal','modal.del.sub':'Remove the following client:',
-    'field.name':'Full name','ph.name':'e.g. John Smith',
-    'field.co':'Company','ph.co':'e.g. Acme Inc.',
-    'btn.cancel':'Cancel','btn.register':'Register','btn.remove':'Remove',
-    'flash.added':'Client registered successfully!',
-    'flash.deleted':'Client removed.',
-    'flash.empty':'Please fill in name and company.',
-    'th.id':'#','th.name':'Name','th.co':'Company','th.date':'Registered on','th.act':'Actions',
-    'empty.t':'No clients yet','empty.s':'Click New client to get started.',
-    'stat.total':'Total clients','stat.today':'Added today',
-    'stat.cos':'Unique companies','stat.last':'Last added','stat.none':'—',
-    'pg.of':'of','pg.page':'Page','pg.prev':'‹ Previous','pg.next':'Next ›',
-    'log.add':'ADDED','log.del':'REMOVED','log.login':'LOGIN','log.logout':'LOGOUT',
-    'logs.empty':'No logs recorded.',
-    'badge.rec':'records',
-    'del.by':'removed by','add.by':'added by',
-    'login.ok':'Successful login','logout.ok':'Logout',
-  }
-};
+      <div class="form-secao" data-i18n="modal.dadosmatricula">Dados da Matrícula</div>
+      <div class="form-grid">
+        <label data-i18n="tabela.categoria">Categoria
+          <select id="f-categoria">
+            <option data-i18n="cat.aperfeicoamento">Aperfeiçoamento</option>
+            <option data-i18n="cat.aprendizagem">Aprendizagem</option>
+            <option data-i18n="cat.tecnico">Técnico</option>
+            <option data-i18n="cat.qualificacao">Qualificação Profissional</option>
+          </select>
+        </label>
+        <label data-i18n="tabela.curso">Curso
+          <input type="text" id="f-curso">
+        </label>
+        <label data-i18n="tabela.turma">Turma
+          <input type="text" id="f-turma">
+        </label>
+        <label data-i18n="modal.datamatricula">Data de matrícula
+          <input type="date" id="f-datamatricula">
+        </label>
+        <label data-i18n="tabela.situacao">Situação
+          <select id="f-status">
+            <option data-i18n="status.ativo">Ativo</option>
+            <option data-i18n="status.concluido">Concluído</option>
+            <option data-i18n="status.trancado">Trancado</option>
+            <option data-i18n="status.evadido">Evadido</option>
+          </select>
+        </label>
+      </div>
 
-let lang = 'pt';
-function t(k){ return (T[lang]||T.pt)[k]||k; }
-
-function applyLang(){
-  document.documentElement.lang = lang==='pt'?'pt-BR':'en';
-  document.querySelectorAll('[data-k]').forEach(el=>{ el.textContent = t(el.getAttribute('data-k')); });
-  document.querySelectorAll('[data-kp]').forEach(el=>{ el.placeholder = t(el.getAttribute('data-kp')); });
-  ['lbp','lbe','lbp2','lbe2'].forEach(id=>{
-    const el = document.getElementById(id);
-    if(el) el.classList.toggle('on', el.id.endsWith(lang==='pt'?'p':'e'));
-  });
-}
-
-function setLang(l){ lang=l; applyLang(); renderAll(); }
-
-// ─── State ──────────────────────────────────────────────
-let me = '';
-let clients = [
-  {id:6,name:'Ana Lima',co:'Grupo Veste',date:'2026-06-24'},
-  {id:5,name:'Carlos Mendes',co:'TechNova Ltda.',date:'2026-06-20'},
-  {id:4,name:'Fernanda Rocha',co:'Inovare S.A.',date:'2026-06-15'},
-  {id:3,name:'Ricardo Alves',co:'Sigma Corp',date:'2026-06-10'},
-  {id:2,name:'Juliana Costa',co:'Vertex Solutions',date:'2026-05-28'},
-  {id:1,name:'Marcos Souza',co:'Alpha Digital',date:'2026-05-12'},
-];
-let nextId = 7;
-let logs = [];
-let curPage = 1;
-const PER = 10;
-let delTarget = null;
-let curPg = 'clients';
-
-function now(){
-  return new Date().toLocaleString(lang==='pt'?'pt-BR':'en-US',
-    {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})
-    .replace(',','');
-}
-
-function addLog(type,msg){ logs.unshift({type,msg,time:now()}); }
-
-// seed logs
-addLog('login', t('login.ok')+': admin');
-clients.slice().reverse().forEach(c=>{
-  addLog('add', `"${c.name}" (${c.co}) ${t('add.by')} admin.`);
-});
-
-// ─── Auth ───────────────────────────────────────────────
-function doLogin(){
-  const u = document.getElementById('inp-user').value.trim();
-  const p = document.getElementById('inp-pass').value;
-  if(!u||!p){ loginFlash(t('login.empty'),'danger'); return; }
-  if(u==='admin'&&p==='admin'){
-    me = u;
-    document.getElementById('sb-un').textContent = u;
-    document.getElementById('sb-av').textContent = u[0].toUpperCase();
-    addLog('login', t('login.ok')+': '+u);
-    screen('app');
-    renderAll();
-  } else {
-    loginFlash(t('login.err'),'danger');
-    document.getElementById('inp-pass').value='';
-    document.getElementById('inp-pass').focus();
-  }
-}
-
-function doLogout(){
-  addLog('logout', t('logout.ok')+': '+me);
-  me='';
-  document.getElementById('inp-user').value='';
-  document.getElementById('inp-pass').value='';
-  document.getElementById('login-flash').innerHTML='';
-  screen('login');
-}
-
-function loginFlash(msg,type){
-  const ic={'success':'✓','danger':'✕','warning':'⚠'};
-  const z = document.getElementById('login-flash');
-  z.innerHTML=`<div class="flash fl-${type}"><span class="flash-icon">${ic[type]||'!'}</span>${msg}</div>`;
-  clearTimeout(loginFlash._t);
-  loginFlash._t=setTimeout(()=>{z.innerHTML='';},4000);
-}
-
-// ─── Screens & Pages ────────────────────────────────────
-function screen(n){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.getElementById('screen-'+n).classList.add('active');
-}
-
-function showPg(n){
-  curPg=n;
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
-  document.getElementById('pg-'+n).classList.add('on');
-  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('on'));
-  const nl=document.getElementById('nl-'+n);
-  if(nl) nl.classList.add('on');
-  const titles={clients:t('nav.clients'),logs:t('topbar.logs')};
-  document.getElementById('tb-title').textContent=titles[n]||'';
-  document.getElementById('btn-new').style.display=n==='clients'?'inline-flex':'none';
-  closeSB();
-  renderAll();
-}
-
-// ─── Sidebar (mobile) ───────────────────────────────────
-function openSB(){ document.getElementById('sb').classList.add('open'); document.getElementById('ov').classList.add('open'); }
-function closeSB(){ document.getElementById('sb').classList.remove('open'); document.getElementById('ov').classList.remove('open'); }
-
-// ─── Modals ─────────────────────────────────────────────
-function openM(id){
-  document.getElementById(id).classList.add('open');
-  setTimeout(()=>{ const f=document.querySelector('#'+id+' input'); if(f)f.focus(); },50);
-}
-function closeM(id){ document.getElementById(id).classList.remove('open'); }
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m=>m.classList.remove('open'));
-});
-
-// ─── Clients ────────────────────────────────────────────
-function initials(n){ return n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
-
-function fmtDate(d){
-  if(!d) return '—';
-  const [y,m,day]=d.split('-');
-  return lang==='pt'?`${day}/${m}/${y}`:`${m}/${day}/${y}`;
-}
-
-function addClient(){
-  const name=document.getElementById('a-name').value.trim();
-  const co=document.getElementById('a-co').value.trim();
-  if(!name||!co){ pageFlash(t('flash.empty'),'warning'); return; }
-  const today=new Date().toISOString().slice(0,10);
-  clients.unshift({id:nextId++,name,co,date:today});
-  addLog('add',`"${name}" (${co}) ${t('add.by')} ${me}.`);
-  closeM('m-add');
-  document.getElementById('a-name').value='';
-  document.getElementById('a-co').value='';
-  curPage=1;
-  renderAll();
-  pageFlash(t('flash.added'),'success');
-}
-
-function askDel(id){
-  const c=clients.find(x=>x.id===id);
-  if(!c) return;
-  delTarget=id;
-  document.querySelector('#m-confirm .confirm-sub').textContent=t('modal.del.sub');
-  document.getElementById('del-name').textContent=`${c.name} — ${c.co}`;
-  openM('m-confirm');
-}
-
-function confirmDel(){
-  if(delTarget===null) return;
-  const c=clients.find(x=>x.id===delTarget);
-  clients=clients.filter(x=>x.id!==delTarget);
-  addLog('del',`"${c?.name}" (id=${delTarget}) ${t('del.by')} ${me}.`);
-  delTarget=null;
-  closeM('m-confirm');
-  const total=clients.length;
-  const totalPgs=Math.max(1,Math.ceil(total/PER));
-  if(curPage>totalPgs) curPage=totalPgs;
-  renderAll();
-  pageFlash(t('flash.deleted'),'warning');
-}
-
-// ─── Render ─────────────────────────────────────────────
-function pageFlash(msg,type){
-  const ic={'success':'✓','danger':'✕','warning':'⚠'};
-  const z=document.getElementById('pg-flash');
-  z.innerHTML=`<div class="flash fl-${type}"><span class="flash-icon">${ic[type]||'!'}</span>${msg}</div>`;
-  clearTimeout(pageFlash._t);
-  pageFlash._t=setTimeout(()=>{z.innerHTML='';},4000);
-}
-
-function renderStats(){
-  const today=new Date().toISOString().slice(0,10);
-  const todayCt=clients.filter(c=>c.date===today).length;
-  const cos=new Set(clients.map(c=>c.co)).size;
-  const last=clients[0]?.name||t('stat.none');
-  document.getElementById('stats').innerHTML=[
-    {l:t('stat.total'),v:clients.length,dot:'#4F6EF7'},
-    {l:t('stat.today'),v:todayCt,dot:'#22C55E'},
-    {l:t('stat.cos'),v:cos,dot:'#F59E0B'},
-    {l:t('stat.last'),v:last,dot:'#9099B0'},
-  ].map(s=>`<div class="stat-card">
-    <div class="stat-label"><span class="stat-dot" style="background:${s.dot}"></span>${s.l}</div>
-    <div class="stat-value">${s.v}</div>
-  </div>`).join('');
-}
-
-function renderTable(){
-  const total=clients.length;
-  const totalPgs=Math.max(1,Math.ceil(total/PER));
-  if(curPage>totalPgs) curPage=totalPgs;
-  const sl=clients.slice((curPage-1)*PER, curPage*PER);
-  document.getElementById('tb-badge').textContent=`${total} ${t('badge.rec')}`;
-
-  const wrap=document.getElementById('tbl-wrap');
-  const pag=document.getElementById('pag');
-
-  if(!total){
-    wrap.innerHTML=`<div class="empty">
-      <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4">
-        <rect x="6" y="10" width="28" height="22" rx="3"/>
-        <path d="M13 18h14M13 23h8" stroke-linecap="round"/>
-        <path d="M20 6v4" stroke-linecap="round"/>
-      </svg>
-      <p class="empty-t">${t('empty.t')}</p>
-      <p class="empty-s">${t('empty.s')}</p>
-    </div>`;
-    pag.innerHTML='';
-    return;
-  }
-
-  wrap.innerHTML=`<table class="data-table">
-    <thead><tr>
-      <th style="width:52px">${t('th.id')}</th>
-      <th>${t('th.name')}</th>
-      <th class="col-h">${t('th.co')}</th>
-      <th class="col-h" style="width:120px">${t('th.date')}</th>
-      <th style="width:70px;text-align:center">${t('th.act')}</th>
-    </tr></thead>
-    <tbody>${sl.map(c=>`<tr>
-      <td class="tm">${c.id}</td>
-      <td><div class="cli-cell">
-        <div class="cli-av">${initials(c.name)}</div>
-        <div>
-          <div>${c.name}</div>
-          <div class="tm" style="display:none" id="sm-co-${c.id}">${c.co}</div>
+      <div id="secao-responsavel">
+        <div class="form-secao form-secao-alerta" data-i18n="modal.alertamenor">⚠ Aluno menor de idade — dados do responsável legal</div>
+        <div class="form-grid">
+          <label data-i18n="modal.respnome">Nome do responsável
+            <input type="text" id="f-resp-nome">
+          </label>
+          <label data-i18n="modal.parentesco">Parentesco
+            <input type="text" id="f-resp-parentesco" placeholder="Mãe, Pai, Tutor...">
+          </label>
+          <label data-i18n="modal.respcpf">CPF do responsável
+            <input type="text" id="f-resp-cpf">
+          </label>
+          <label data-i18n="modal.resptelefone">Telefone do responsável
+            <input type="text" id="f-resp-telefone">
+          </label>
         </div>
-      </div></td>
-      <td class="col-h"><span class="badge-co">${c.co}</span></td>
-      <td class="col-h tm">${fmtDate(c.date)}</td>
-      <td style="text-align:center"><div class="row-act">
-        <button class="ic-btn" onclick="askDel(${c.id})">
-          <svg viewBox="0 0 14 14"><path d="M2 3.5h10M5 3.5V2h4v1.5M5.5 6v4M8.5 6v4M3 3.5l.7 8h6.6l.7-8"/></svg>
-        </button>
-      </div></td>
-    </tr>`).join('')}
-    </tbody>
-  </table>`;
+      </div>
 
-  if(totalPgs<=1){ pag.innerHTML=''; return; }
-  pag.innerHTML=`<div class="pagination">
-    <button class="pg-btn" onclick="goPage(${curPage-1})" ${curPage<=1?'disabled':''}>${t('pg.prev')}</button>
-    <span class="pg-info">${t('pg.page')} ${curPage} ${t('pg.of')} ${totalPgs}</span>
-    <button class="pg-btn" onclick="goPage(${curPage+1})" ${curPage>=totalPgs?'disabled':''}>${t('pg.next')}</button>
-  </div>`;
-}
+      <div class="modal-rodape">
+        <button type="button" class="btn btn-outline" id="btn-excluir-aluno" data-i18n="modal.excluir">Excluir aluno</button>
+        <div>
+          <button type="button" class="btn btn-outline" id="btn-cancelar-aluno" data-i18n="modal.cancelar">Cancelar</button>
+          <button type="submit" class="btn btn-primario" data-i18n="modal.salvar">Salvar alterações</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
 
-function goPage(p){ curPage=p; renderTable(); document.querySelector('.main-content').scrollTop=0; }
+<!-- ============ MODAL SIMULAÇÃO DE PAGAMENTO (PDV) ============ -->
+<div id="modal-pagamento" class="modal-fundo oculto">
+  <div class="modal-caixa modal-pagamento-caixa">
+    <div class="modal-cabeca">
+      <h3 id="pag-titulo">Processando pagamento</h3>
+      <button id="pag-fechar" class="modal-fechar">✕</button>
+    </div>
+    <div class="modal-corpo pag-corpo" id="pag-corpo">
+      <!-- conteúdo gerado dinamicamente em script.js conforme a forma de pagamento -->
+    </div>
+  </div>
+</div>
 
-function renderLogs(){
-  const wrap=document.getElementById('logs-wrap');
-  if(!logs.length){ wrap.innerHTML=`<div class="empty"><p class="empty-t">${t('logs.empty')}</p></div>`; return; }
-  const cls={add:'lt-add',del:'lt-del',login:'lt-auth',logout:'lt-sys'};
-  const lbl={add:t('log.add'),del:t('log.del'),login:t('log.login'),logout:t('log.logout')};
-  wrap.innerHTML=logs.map(l=>`<div class="log-row">
-    <span class="log-time">${l.time}</span>
-    <span class="log-tag ${cls[l.type]||'lt-sys'}">${lbl[l.type]||l.type.toUpperCase()}</span>
-    <span class="log-msg">${l.msg}</span>
-  </div>`).join('');
-}
+<!-- ============ MODAL EDIÇÃO DESPESA ============ -->
+<div id="modal-despesa" class="modal-fundo oculto">
+  <div class="modal-caixa">
+    <div class="modal-cabeca">
+      <h3 id="modal-despesa-titulo">Nova Despesa</h3>
+      <button id="modal-despesa-fechar" class="modal-fechar">✕</button>
+    </div>
+    <form id="form-despesa" class="modal-corpo">
+      <input type="hidden" id="ds-id">
+      <div class="form-grid">
+        <label>Categoria
+          <select id="ds-categoria">
+            <option>Folha de Pagamento</option>
+            <option>Aluguel</option>
+            <option>Água, Luz e Internet</option>
+            <option>Material Didático</option>
+            <option>Manutenção</option>
+            <option>Marketing</option>
+            <option>Outros</option>
+          </select>
+        </label>
+        <label class="col-2">Descrição
+          <input type="text" id="ds-descricao" required>
+        </label>
+        <label>Valor (R$)
+          <input type="number" id="ds-valor" min="0" step="0.01" required>
+        </label>
+        <label>Data
+          <input type="date" id="ds-data" required>
+        </label>
+        <label>Unidade
+          <select id="ds-unidade">
+            <option value="vilavelha">Vila Velha - ES</option>
+            <option value="contagem">Contagem - MG</option>
+          </select>
+        </label>
+        <label>Situação
+          <select id="ds-status">
+            <option value="Pendente">Pendente</option>
+            <option value="Pago">Pago</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-rodape">
+        <button type="button" class="btn btn-outline" id="btn-excluir-despesa">Excluir</button>
+        <div>
+          <button type="button" class="btn btn-outline" id="btn-cancelar-despesa">Cancelar</button>
+          <button type="submit" class="btn btn-primario">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
 
-function renderAll(){
-  applyLang();
-  const titles={clients:t('nav.clients'),logs:t('topbar.logs')};
-  document.getElementById('tb-title').textContent=titles[curPg]||'';
-  if(curPg==='clients'){ renderStats(); renderTable(); }
-  if(curPg==='logs'){ renderLogs(); }
-}
+<!-- ============ MODAL EDIÇÃO PROFESSOR ============ -->
+<div id="modal-professor" class="modal-fundo oculto">
+  <div class="modal-caixa">
+    <div class="modal-cabeca">
+      <h3 id="modal-professor-titulo">Editar Professor</h3>
+      <button id="modal-professor-fechar" class="modal-fechar">✕</button>
+    </div>
+    <form id="form-professor" class="modal-corpo">
+      <input type="hidden" id="pf-id">
+      <div class="form-secao">Dados do Professor</div>
+      <div class="form-grid">
+        <label class="col-2">Nome completo
+          <input type="text" id="pf-nome" required>
+        </label>
+        <label>CPF
+          <input type="text" id="pf-cpf">
+        </label>
+        <label>Telefone
+          <input type="text" id="pf-telefone">
+        </label>
+        <label class="col-2">E-mail
+          <input type="email" id="pf-email">
+        </label>
+        <label class="col-2">Formação / Titulação
+          <input type="text" id="pf-formacao" placeholder="Ex.: Licenciatura em Matemática, Mestrado em Educação...">
+        </label>
+        <label>Categoria de atuação
+          <select id="pf-categoria">
+            <option value="Aperfeiçoamento">Aperfeiçoamento</option>
+            <option value="Aprendizagem">Aprendizagem</option>
+            <option value="Técnico">Técnico</option>
+            <option value="Qualificação Profissional">Qualificação Profissional</option>
+          </select>
+        </label>
+        <label>Disciplina / Curso principal
+          <select id="pf-curso"></select>
+        </label>
+        <label>Unidade
+          <select id="pf-unidade">
+            <option value="vilavelha">Vila Velha - ES</option>
+            <option value="contagem">Contagem - MG</option>
+          </select>
+        </label>
+        <label>Situação
+          <select id="pf-status">
+            <option value="Ativo">Ativo</option>
+            <option value="Inativo">Inativo</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-rodape">
+        <button type="button" class="btn btn-outline" id="btn-excluir-professor">Excluir professor</button>
+        <div>
+          <button type="button" class="btn btn-outline" id="btn-cancelar-professor">Cancelar</button>
+          <button type="submit" class="btn btn-primario">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
 
-// init
-applyLang();
-</script>
+<!-- ============ MODAL EDIÇÃO TURMA ============ -->
+<div id="modal-turma" class="modal-fundo oculto">
+  <div class="modal-caixa">
+    <div class="modal-cabeca">
+      <h3 id="modal-turma-titulo">Editar Turma</h3>
+      <button id="modal-turma-fechar" class="modal-fechar">✕</button>
+    </div>
+    <form id="form-turma" class="modal-corpo">
+      <input type="hidden" id="tu-id">
+      <div class="form-secao">Dados da Turma</div>
+      <div class="form-grid">
+        <label>Código da Turma
+          <input type="text" id="tu-codigo" required>
+        </label>
+        <label>Categoria
+          <select id="tu-categoria">
+            <option value="Aperfeiçoamento">Aperfeiçoamento</option>
+            <option value="Aprendizagem">Aprendizagem</option>
+            <option value="Técnico">Técnico</option>
+            <option value="Qualificação Profissional">Qualificação Profissional</option>
+          </select>
+        </label>
+        <label class="col-2">Curso
+          <select id="tu-curso"></select>
+        </label>
+        <label class="col-2">Professor responsável
+          <select id="tu-professor"></select>
+        </label>
+        <label>Turno
+          <select id="tu-turno">
+            <option value="Manhã">Manhã</option>
+            <option value="Tarde">Tarde</option>
+            <option value="Noite">Noite</option>
+          </select>
+        </label>
+        <label>Horário
+          <input type="text" id="tu-horario" placeholder="Ex.: 19h às 22h">
+        </label>
+        <label>Sala
+          <input type="text" id="tu-sala" placeholder="Ex.: Sala 12">
+        </label>
+        <label>Capacidade de vagas
+          <input type="number" id="tu-capacidade" min="1" step="1">
+        </label>
+        <label>Unidade
+          <select id="tu-unidade">
+            <option value="vilavelha">Vila Velha - ES</option>
+            <option value="contagem">Contagem - MG</option>
+          </select>
+        </label>
+        <label>Situação
+          <select id="tu-status">
+            <option value="Ativa">Ativa</option>
+            <option value="Encerrada">Encerrada</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-rodape">
+        <button type="button" class="btn btn-outline" id="btn-excluir-turma">Excluir turma</button>
+        <div>
+          <button type="button" class="btn btn-outline" id="btn-cancelar-turma">Cancelar</button>
+          <button type="submit" class="btn btn-primario">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast oculto"></div>
+
+<script src="script.js"></script>
 </body>
 </html>

@@ -64,7 +64,7 @@ const TRADUCOES = {
     "nav.relacademicos":"Acadêmicos", "nav.relmatriculas":"Matrículas", "nav.reldocumentos":"Documentos",
     "nav.usuarios":"Usuários", "nav.permissoes":"Permissões",
     "stub.titulo":"Em breve", "stub.mensagem":"Este módulo está em desenvolvimento e fará parte de uma próxima atualização do Elo Acadêmico.",
-    "topo.admin":"Admin ETEC",
+    "topo.admin":"Admin Elo",
     "view.dashboard.titulo":"Painel BI", "view.dashboard.sub":"Visão geral das matrículas e programas",
     "view.alunos.titulo":"Alunos", "view.alunos.sub":"Cadastro e gestão dos alunos matriculados",
     "view.matriculas.titulo":"Matrículas", "view.matriculas.sub":"Resumo por categoria de curso",
@@ -133,7 +133,7 @@ const TRADUCOES = {
   },
   en: {
     "login.sub":"Integrated School Management System",
-    "login.usuario":"Email", "login.usuario.placeholder":"office@etec.edu",
+    "login.usuario":"Email", "login.usuario.placeholder":"office@eloacademico.com.br",
     "login.senha":"Password", "login.senha.placeholder":"••••••••",
     "login.unidade":"School unit",
     "login.erro":"Enter email, password and the unit to continue.",
@@ -168,7 +168,7 @@ const TRADUCOES = {
     "nav.relacademicos":"Academic", "nav.relmatriculas":"Enrollments", "nav.reldocumentos":"Documents",
     "nav.usuarios":"Users", "nav.permissoes":"Permissions",
     "stub.titulo":"Coming soon", "stub.mensagem":"This module is under development and will be part of a future Elo Acadêmico update.",
-    "topo.admin":"ETEC Admin",
+    "topo.admin":"Elo Admin",
     "view.dashboard.titulo":"BI Dashboard", "view.dashboard.sub":"Overview of enrollments and programs",
     "view.alunos.titulo":"Students", "view.alunos.sub":"Registration and management of enrolled students",
     "view.matriculas.titulo":"Enrollments", "view.matriculas.sub":"Summary by course category",
@@ -233,7 +233,7 @@ const TRADUCOES = {
   },
   es: {
     "login.sub":"Sistema Integrado de Gestión Escolar",
-    "login.usuario":"Correo electrónico", "login.usuario.placeholder":"secretaria@etec.edu",
+    "login.usuario":"Correo electrónico", "login.usuario.placeholder":"secretaria@eloacademico.com.br",
     "login.senha":"Contraseña", "login.senha.placeholder":"••••••••",
     "login.unidade":"Unidad escolar",
     "login.erro":"Ingrese correo, contraseña y la unidad para continuar.",
@@ -268,7 +268,7 @@ const TRADUCOES = {
     "nav.relacademicos":"Académicos", "nav.relmatriculas":"Matrículas", "nav.reldocumentos":"Documentos",
     "nav.usuarios":"Usuarios", "nav.permissoes":"Permisos",
     "stub.titulo":"Próximamente", "stub.mensagem":"Este módulo está en desarrollo y formará parte de una próxima actualización de Elo Acadêmico.",
-    "topo.admin":"Admin ETEC",
+    "topo.admin":"Admin Elo",
     "view.dashboard.titulo":"Panel BI", "view.dashboard.sub":"Visión general de matrículas y programas",
     "view.alunos.titulo":"Estudiantes", "view.alunos.sub":"Registro y gestión de los estudiantes matriculados",
     "view.matriculas.titulo":"Matrículas", "view.matriculas.sub":"Resumen por categoría de curso",
@@ -533,7 +533,7 @@ function gerarAlunoFicticio(indice){
     nascimento: paraInputDate(nascimento),
     cpf: gerarCPF(),
     telefone: gerarTelefone(),
-    email: `${primeiro.toLowerCase()}.${1000+indice}@aluno.etec.br`,
+    email: `${primeiro.toLowerCase()}.${1000+indice}@aluno.eloacademico.com.br`,
     endereco: `Rua ${aleatorio(SOBRENOMES)}, ${numeroEntre(10,1800)} - Centro, ${infoUnidade.cidade}/${infoUnidade.uf}`,
     unidade,
     categoria, curso, turma,
@@ -573,7 +573,7 @@ function gerarProfessorFicticio(indice){
     nome, genero,
     cpf: gerarCPF(),
     telefone: gerarTelefone(),
-    email: `${primeiro.toLowerCase()}.${aleatorio(SOBRENOMES).toLowerCase()}@etec.edu.br`,
+    email: `${primeiro.toLowerCase()}.${aleatorio(SOBRENOMES).toLowerCase()}@eloacademico.com.br`,
     formacao: `${aleatorio(TITULACOES)} em ${curso.replace(/^(Técnico em|Aprendiz|Operador de)\s*/,"")}`,
     categoria, curso,
     unidade,
@@ -703,12 +703,12 @@ const LISTA_UNIDADES = Object.values(UNIDADES);
    "todas" = perfil de direção geral, enxerga as duas unidades e pode alternar entre elas.
    Cada conta pode entrar tanto pelo "usuario" quanto pelo "email" cadastrado. */
 const USUARIOS = [
-  { usuario:"secretaria.vilavelha", email:"secretaria.vilavelha@etec.edu.br", senha:"vv@2025",       nome:"Secretaria — Vila Velha",  perfil:"Secretaria", unidade:"vilavelha" },
-  { usuario:"caixa.vilavelha",      email:"caixa.vilavelha@etec.edu.br",      senha:"caixa123",       nome:"Caixa PDV — Vila Velha",   perfil:"Financeiro", unidade:"vilavelha" },
-  { usuario:"secretaria.contagem",  email:"secretaria.contagem@etec.edu.br",  senha:"ctg@2025",       nome:"Secretaria — Contagem",    perfil:"Secretaria", unidade:"contagem"  },
-  { usuario:"caixa.contagem",       email:"caixa.contagem@etec.edu.br",       senha:"caixa123",       nome:"Caixa PDV — Contagem",     perfil:"Financeiro", unidade:"contagem"  },
-  { usuario:"diretoria",            email:"diretoria@etec.edu.br",            senha:"diretoria@2025", nome:"Direção Geral",            perfil:"Diretoria",  unidade:"todas"    },
-  { usuario:"admin",                email:"admin@etec.edu.br",                senha:"admin123",       nome:"Administrador do Sistema", perfil:"Admin",      unidade:"todas"    }
+  { usuario:"secretaria.vilavelha", email:"secretaria.vilavelha@eloacademico.com.br", senha:"vv@2025",       nome:"Secretaria — Vila Velha",  perfil:"Secretaria", unidade:"vilavelha" },
+  { usuario:"caixa.vilavelha",      email:"caixa.vilavelha@eloacademico.com.br",      senha:"caixa123",       nome:"Caixa PDV — Vila Velha",   perfil:"Financeiro", unidade:"vilavelha" },
+  { usuario:"secretaria.contagem",  email:"secretaria.contagem@eloacademico.com.br",  senha:"ctg@2025",       nome:"Secretaria — Contagem",    perfil:"Secretaria", unidade:"contagem"  },
+  { usuario:"caixa.contagem",       email:"caixa.contagem@eloacademico.com.br",       senha:"caixa123",       nome:"Caixa PDV — Contagem",     perfil:"Financeiro", unidade:"contagem"  },
+  { usuario:"diretoria",            email:"diretoria@eloacademico.com.br",    senha:"diretoria@2025", nome:"Direção Geral",            perfil:"Diretoria",  unidade:"todas"    },
+  { usuario:"admin",                email:"admin@eloacademico.com.br",        senha:"admin123",       nome:"Administrador do Sistema", perfil:"Admin",      unidade:"todas"    }
 ];
 
 let CURRENT_USUARIO = null;   // registro de USUARIOS autenticado
@@ -2027,7 +2027,7 @@ function concluirTransacaoPDV(){
     aluno = {
       id: novoId, matricula: String(ULTIMA_MATRICULA++), ra: gerarRA(), nome: novoNome, genero:"M",
       nascimento, cpf: gerarCPF(), telefone: gerarTelefone(),
-      email: `${novoNome.split(" ")[0].toLowerCase()}.${novoId}@aluno.etec.br`,
+      email: `${novoNome.split(" ")[0].toLowerCase()}.${novoId}@aluno.eloacademico.com.br`,
       endereco: `Endereço não informado - ${infoUnidadeAluno.cidade}/${infoUnidadeAluno.uf}`,
       unidade: unidadeAluno,
       categoria, curso, turma: codigoTurma,

@@ -54,14 +54,21 @@ pwToggle.addEventListener('click', () => {
 emailInput.addEventListener('input', () => setFieldError(emailInput, errEmail, false));
 passwordInput.addEventListener('input', () => setFieldError(passwordInput, errPassword, false));
 
+// Contas cadastradas (mock local — troque por uma verificação real no backend)
+const REGISTERED_USERS = [
+  { email: 'demo@elo.com', password: 'demo123', name: 'Conta demo' },
+  { email: 'ana.martins@elo.com', password: 'elo2026', name: 'Ana Martins' },
+];
+
 // Simula uma chamada de autenticação (troque por fetch('/api/login', ...) no backend real)
 function fakeLogin(email, password){
   return new Promise((resolve, reject) => {
     setTimeout(() => {
-      if(password.length < 6){
+      const user = REGISTERED_USERS.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+      if(!user){
         reject(new Error('E-mail ou senha inválidos.'));
       }else{
-        resolve({ email });
+        resolve(user);
       }
     }, 900);
   });
@@ -94,9 +101,9 @@ form.addEventListener('submit', async (e) => {
   setLoading(true);
   try{
     const remember = document.getElementById('remember').checked;
-    await fakeLogin(email, password);
+    const user = await fakeLogin(email, password);
     showAlert(`Bem-vindo de volta${remember ? ', sessão será mantida' : ''}. Redirecionando…`, 'ok');
-    goToDashboard();
+    goToDashboard(user);
   }catch(err){
     showAlert(err.message || 'Não foi possível entrar. Tente novamente.', 'error');
     setLoading(false);
@@ -105,10 +112,12 @@ form.addEventListener('submit', async (e) => {
 
 // Leva o usuário ao painel após um login bem-sucedido (normal ou demonstração)
 let dashboardStarted = false;
-function goToDashboard(){
+function goToDashboard(user){
   setTimeout(() => {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app-screen').style.display = 'flex';
+    const userStatus = document.getElementById('user-status');
+    if(userStatus) userStatus.textContent = user && user.name ? `Conectado como ${user.name}` : '';
     if(!dashboardStarted){
       dashboardStarted = true;
       loadData(); // inicializa o painel (definida no bloco do dashboard abaixo)
@@ -119,6 +128,7 @@ function goToDashboard(){
 function backToLogin(){
   document.getElementById('app-screen').style.display = 'none';
   document.getElementById('login-screen').style.display = 'grid';
+  document.getElementById('user-status').textContent = '';
   loginForm_reset();
 }
 function loginForm_reset(){
@@ -145,10 +155,10 @@ demoBtn.addEventListener('click', async () => {
   submitLabel.textContent = 'Entrando…';
 
   try{
-    await fakeLogin(DEMO_EMAIL, DEMO_PASSWORD);
+    const user = await fakeLogin(DEMO_EMAIL, DEMO_PASSWORD);
     showAlert('Conta de demonstração conectada. Redirecionando…', 'ok');
     showToast('Login de demonstração realizado.');
-    goToDashboard();
+    goToDashboard(user);
   }catch(err){
     showAlert('Não foi possível carregar a demonstração. Tente novamente.', 'error');
     demoBtn.disabled = false;

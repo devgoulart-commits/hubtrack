@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Elo — Entrar</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="page">
+<div class="page" id="login-screen">
 
   <!-- Painel de identidade -->
   <aside class="showcase">
@@ -109,6 +110,148 @@
     </div>
   </main>
 
+</div>
+
+<!-- ===================== PAINEL (após login) ===================== -->
+<div class="shell" id="app-screen" style="display:none;">
+  <aside class="sidebar">
+    <div class="logo brand-font sidebar-logo"><div class="logo-mark"></div><span>Elo</span></div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard"><span class="dot"></span>Dashboard</button>
+      <button class="nav-item" data-view="pipeline"><span class="dot"></span>Pipeline</button>
+      <button class="nav-item" data-view="contacts"><span class="dot"></span>Contatos</button>
+    </nav>
+    <div class="sidebar-foot">
+      <p id="sync-status">Sincronizando…</p>
+      <button class="nav-item" style="margin-top:6px;" id="logout-btn"><span class="dot"></span>Sair</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div id="view-dashboard">
+      <div class="topbar">
+        <div><h1>Dashboard</h1><p>Visão geral do seu funil de vendas</p></div>
+        <button class="btn btn-primary" onclick="openDealModal()">+ Novo negócio</button>
+      </div>
+      <div class="metric-grid" id="metric-grid"></div>
+      <div class="dash-row">
+        <div class="panel">
+          <div class="panel-head"><h3>Funil por etapa</h3><span id="funnel-total"></span></div>
+          <div class="funnel" id="funnel"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Atividade recente</h3></div>
+          <div class="activity-list" id="activity-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-pipeline" style="display:none;">
+      <div class="topbar">
+        <div><h1>Pipeline</h1><p>Arraste os cartões entre as etapas</p></div>
+        <button class="btn btn-primary" onclick="openDealModal()">+ Novo negócio</button>
+      </div>
+      <div class="pipeline-summary" id="pipeline-summary"></div>
+      <div class="board" id="board"></div>
+    </div>
+
+    <div id="view-contacts" style="display:none;">
+      <div class="topbar">
+        <div><h1>Contatos</h1><p>Pessoas e empresas no seu radar</p></div>
+        <div style="display:flex; gap:10px;">
+          <div class="search"><span>⌕</span><input id="contact-search" placeholder="Buscar contato…" oninput="renderContacts()"></div>
+          <button class="btn btn-primary" onclick="openContactModal()">+ Novo contato</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table class="contacts">
+            <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Status</th><th>Negócios</th></tr></thead>
+            <tbody id="contacts-tbody"></tbody>
+          </table>
+        </div>
+        <div id="contacts-empty" style="display:none;"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Deal modal -->
+<div class="overlay" id="deal-overlay">
+  <div class="modal">
+    <h2 id="deal-modal-title">Novo negócio</h2>
+    <input type="hidden" id="deal-id">
+    <div class="field">
+      <label>Empresa / negócio</label>
+      <input id="deal-company" placeholder="Ex: Fazenda Boa Vista">
+      <div class="err" id="err-deal-company">Informe o nome do negócio.</div>
+    </div>
+    <div class="field">
+      <label>Contato</label>
+      <select id="deal-contact"></select>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Valor (R$)</label>
+        <input id="deal-value" type="number" min="0" step="1" placeholder="0">
+        <div class="err" id="err-deal-value">Informe um valor válido.</div>
+      </div>
+      <div class="field">
+        <label>Etapa</label>
+        <select id="deal-stage"></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" id="deal-delete-btn" onclick="deleteDeal()" style="display:none; color:var(--lost);">Excluir</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button class="btn" onclick="closeModal('deal-overlay')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveDeal()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Contact modal -->
+<div class="overlay" id="contact-overlay">
+  <div class="modal">
+    <h2>Novo contato</h2>
+    <input type="hidden" id="contact-id">
+    <div class="field">
+      <label>Nome</label>
+      <input id="contact-name" placeholder="Ex: Marina Souza">
+      <div class="err" id="err-contact-name">Informe o nome.</div>
+    </div>
+    <div class="field">
+      <label>Empresa</label>
+      <input id="contact-company" placeholder="Ex: Grupo Alfa">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>E-mail</label>
+        <input id="contact-email" type="email" placeholder="nome@empresa.com">
+      </div>
+      <div class="field">
+        <label>Telefone</label>
+        <input id="contact-phone" placeholder="(11) 90000-0000">
+      </div>
+    </div>
+    <div class="field">
+      <label>Status</label>
+      <select id="contact-status">
+        <option value="lead">Lead</option>
+        <option value="prospect">Prospect</option>
+        <option value="cliente">Cliente</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button class="btn" onclick="closeModal('contact-overlay')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveContact()">Salvar</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>

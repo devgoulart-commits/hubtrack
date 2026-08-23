@@ -104,6 +104,34 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
+// Login de demonstração — preenche as credenciais fixas e autentica direto
+const demoBtn = document.getElementById('demo-btn');
+const DEMO_EMAIL = 'demo@elo.com';
+const DEMO_PASSWORD = 'demo123';
+
+demoBtn.addEventListener('click', async () => {
+  hideAlert();
+  emailInput.value = DEMO_EMAIL;
+  passwordInput.value = DEMO_PASSWORD;
+  setFieldError(emailInput, errEmail, false);
+  setFieldError(passwordInput, errPassword, false);
+
+  demoBtn.disabled = true;
+  submitBtn.disabled = true;
+  submitLabel.textContent = 'Entrando…';
+
+  try{
+    await fakeLogin(DEMO_EMAIL, DEMO_PASSWORD);
+    showAlert('Conta de demonstração conectada. Redirecionando…', 'ok');
+    showToast('Login de demonstração realizado.');
+  }catch(err){
+    showAlert('Não foi possível carregar a demonstração. Tente novamente.', 'error');
+  }finally{
+    demoBtn.disabled = false;
+    setLoading(false);
+  }
+});
+
 document.querySelectorAll('.btn-sso').forEach(btn => {
   btn.addEventListener('click', () => {
     showToast(`Conectando com ${btn.dataset.provider}…`);
